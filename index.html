@@ -2,134 +2,168 @@
 <html lang="en">
  <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="sake.ba is a personal website belonging to Sakib Hadžiavdić">
-  <title>Home | sake.ba</title>
-  <link rel="shortcut icon" href="/images/favicon.png" type="image/png">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.conditional.min.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles/default.css">
+  <meta name="description" content="Software developer, open-source author, and independent contractor. Scala applications, developer tools, and tools for learning programming.">
+  <meta name="theme-color" content="#f7f6f0">
+  <title>Sakib Hadžiavdić — Developer &amp; Independent Contractor | sake.ba</title>
+  <link rel="icon" href="/images/favicon.png" type="image/png">
+  <link rel="stylesheet" href="/styles/home.css">
  </head>
  <body>
-  <header class="pico container">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header wrap">
+   <a class="wordmark" href="/" aria-label="sake.ba home">sake<span>.</span>ba<span class="wordmark-dot" aria-hidden="true"></span></a>
    <nav aria-label="Main navigation">
-    <a href="/">sake.ba</a>
-    <div></div>
-    <details class="dropdown">
-     <summary>English</summary>
-     <ul dir="rtl">
-      <li><a href="/bs">Bosnian</a></li>
-     </ul>
-    </details>
+    <a href="/#work">Work</a><a href="/#writing">Writing</a><a href="/#talks">Talks</a><a class="nav-contact" href="/#contact">Let’s talk <span aria-hidden="true">↗</span></a><a class="language-link" href="/bs/" lang="bs" hreflang="bs" aria-label="Bosanski">BS</a>
    </nav>
   </header>
-  <script>
-for (const link of document.querySelectorAll('body > header > nav > div > a')) {
-    const path = new URL(link.href).pathname.replace(/\/$/, '');
-    const current = window.location.pathname;
-    if (current === path || current.startsWith(path + '/')) link.setAttribute('aria-current', 'page');
-}
-</script>
-  <main class="pico container">
-   <div>
-    <div class="content">
-     <h1 id="hello-world-">Hello World! 🌍<a href="#hello-world-" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h1>
-     <p>Hi! I am Sakib. 🙋‍♂️
+  <main id="main" class="wrap">
+   <section class="hero" aria-labelledby="intro-title">
+    <div class="hero-copy">
+     <p class="eyebrow">DEVELOPER · AUTHOR · INDEPENDENT CONTRACTOR</p>
+     <h1 id="intro-title">Hi, I’m Sakib.
       <br>
-      Welcome to my personal website.</p>
-     <h2 id="writing">Writing<a href="#writing" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
-     <ul>
-      <li>book <a href="https://a.co/d/bVxMBe4">Learn Programming with FlowRun</a> for beginner programmers</li>
-      <li><a href="https://blog.sake.ba/en">blog</a> mostly about programming</li>
-      <li><a href="https://github.com/sake92/notes">notes</a></li>
-     </ul>
-     <h2 id="open-source-software">Open Source Software<a href="#open-source-software" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
-     <ul>
-      <li>
-       <p><a href="https://flowrun.io/">FlowRun</a> - runnable flowcharts for web</p>
-      </li>
-      <li>
-       <p><a href="https://sake92.github.io/sharaf/">Sharaf</a> - Minimalistic Scala 3 web framework</p>
-      </li>
-      <li>
-       <p><a href="https://github.com/sake92/deder">Deder</a> - JVM build tool with concurrent task execution</p>
-      </li>
-      <li>
-       <p><a href="https://github.com/sake92/flatmark">Flatmark</a> - static site generator for Markdown</p>
-      </li>
-      <li>
-       <p><a href="https://github.com/sake92/tupson">Tupson</a> - minimalistic Scala 3 library for reading and writing JSON</p>
-      </li>
-      <li>
-       <p><a href="https://github.com/sake92/squery">Squery</a> - Scala 3 library for type-safe database access with plain SQL</p>
-      </li>
-      <li>
-       <p><a href="https://github.com/sake92/regenesca">Regenesca</a> - Scala source code generator that preserves manually added code</p>
-      </li>
-      <li>
-       <p><a href="https://github.com/sake92/codeps">codeps</a> - tool for analyzing code dependencies and structure</p>
-      </li>
-      <li>
-       <p><a href="https://github.com/sake92/hepek">Hepek</a> - static site generator</p>
-      </li>
-      <li>
-       <p><a href="https://github.com/sake92/openapi4s">OpenApi4s</a> - OpenApi generators for Scala</p>
-      </li>
-      <li>
-       <p><a href="https://github.com/sake92/nand2tetris">nand2tetris solutions</a> - CPU, assembler, VM, and a Programming Language implementation</p>
-      </li>
-     </ul>
-     <h2 id="talks">Talks<a href="#talks" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
-     <ul>
-      <li><a href="https://sake92.github.io/hungary-webkonf-2026/htmx/">HTMX for Simpler Web Development</a> - Hungary Webkonf 2026</li>
-      <li><a href="https://sake92.github.io/bytexl-2025-flowrun/">FlowRun: Building Visual Logic that Actually Flows</a> - ByteXL 2025</li>
-      <li><a href="https://sake92.github.io/javacro-2025-scala-htmx/">Scala + HTMX</a> - JavaCro 2025</li>
-      <li><a href="https://sake92.github.io/scala-days-2025-regenesca/">Regenesca: Refactoring Generator of Source Code for Scala</a> - Scala Days 2025</li>
-      <li><a href="https://sake.ba/presentations/2020-09-09%20Amber%20-%20JUGBA">Project Amber</a> - JUGBA 2020</li>
-      <li><a href="https://sake.ba/presentations/2020-01-07%20Writing%20an%20interpreter%20-%20OpenWeb%20Sarajevo">Writing an Interpreter</a> - OpenWeb Sarajevo 2020</li>
-      <li><a href="https://sake.ba/presentations/2018-10-27%20OpenSource%20-%20Hacktoberfest%20Sarajevo">Open Source</a> - Hacktoberfest Sarajevo 2018</li>
-      <li><a href="https://sake.ba/presentations/2018-09-08%20FP%20intro%20-%20freeCodeCamp%20Sarajevo">FP Intro</a> - freeCodeCamp Sarajevo 2018</li>
-      <li><a href="https://sake.ba/presentations/2018-08-28%20Hepek%20-%20OpenWeb%20Sarajevo">Hepek</a> - OpenWeb Sarajevo 2018</li>
-      <li><a href="https://sake.ba/presentations/2018-01-23%20Scala%20intro%20-%20OpenWeb%20Sarajevo">Scala Intro</a> - OpenWeb Sarajevo 2018</li>
-     </ul>
-     <h2 id="about">About<a href="#about" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
-     <p><a href="https://github.com/sake92">github</a>, <a href="https://stackoverflow.com/users/4496364/insan-e">stackoverflow</a>, <a href="https://www.linkedin.com/in/sakib-hadziavdic">linkedin</a></p>
-     <h2 id="legal">Legal<a href="#legal" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
-     <p>I have my sole proprietorship company <a href="https://sacode.dev/">SaCode</a>.</p>
-     <aside>
-      <nav>
-       <ul></ul>
-      </nav>
-     </aside>
+      I make ideas
+      <br>
+      <em>work.</em><a href="#intro-title" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h1>
+     <p class="intro">I build Scala applications, developer tools, and tools for learning programming. I like useful software, clear thinking, and sharing what I learn.</p>
+     <div class="actions">
+      <a class="button" href="#contact">Discuss a project <span aria-hidden="true">↗</span></a><a class="text-link" href="#work">Explore my work <span aria-hidden="true">↓</span></a>
+     </div>
     </div>
-    <aside aria-label="On this page">
-     <details open>
-      <summary>On this page</summary>
-      <nav aria-label="Table of contents">
-       <ul>
-        <li><a href="#hello-world-">Hello World! 🌍</a>
-         <ul>
-          <li><a href="#writing">Writing</a></li>
-          <li><a href="#open-source-software">Open Source Software</a></li>
-          <li><a href="#talks">Talks</a></li>
-          <li><a href="#about">About</a></li>
-          <li><a href="#legal">Legal</a></li>
-         </ul></li>
-       </ul>
-      </nav>
-     </details>
-    </aside>
-   </div>
+    <div class="flow-art" aria-hidden="true">
+     <span class="art-note">a little logic. a lot of possibility.</span>
+     <svg viewBox="0 0 400 440" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+       <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+        <circle cx="1" cy="1" r="1" fill="currentColor" opacity=".16" />
+       </pattern>
+      </defs>
+      <rect width="400" height="440" fill="url(#dots)" />
+      <g stroke="currentColor" stroke-width="1.6">
+       <path d="M200 93v45m0 100v48m-67-98H68v166h81m118-166h65v166h-81M200 378v32" /><rect x="137" y="43" width="126" height="50" rx="25" class="flow-start" /><path d="m200 130 76 58-76 58-76-58z" class="flow-decision" /><rect x="119" y="290" width="162" height="88" rx="8" class="flow-build" />
+      </g>
+      <g fill="currentColor" text-anchor="middle" class="flow-text"><text x="200" y="74">an idea</text><text x="200" y="194">what if?</text><text x="200" y="330">build something</text><text x="200" y="350">useful.</text><text x="88" y="179" class="flow-label">try</text><text x="308" y="179" class="flow-label">learn</text></g> <circle cx="200" cy="413" r="5" fill="currentColor" /><path d="m195 278 5 8 5-8m-13-157 8 9 8-9" stroke="currentColor" stroke-width="1.6" />
+     </svg>
+     <span class="art-caption">IDEA → EXPERIMENT → SOMETHING REAL</span>
+    </div>
+   </section>
+   <section class="work-section" id="work" aria-labelledby="work-title">
+    <div class="section-heading">
+     <div>
+      <p class="eyebrow">01 / OPEN SOURCE</p>
+      <h2 id="work-title">Built to be useful.<a href="#work-title" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
+     </div>
+     <p>A few things I’ve put into the world.
+      <br>
+      Open source, ready to explore.</p>
+    </div>
+    <div class="project-grid">
+     <a class="project-card project-0" href="https://flowrun.io/"><span class="project-number">01 / VISUAL PROGRAMMING</span><span class="project-symbol" aria-hidden="true">◇</span>
+      <h3>FlowRun</h3>
+      <p>Runnable flowcharts for web.</p>
+      <span class="card-link">Explore project <span aria-hidden="true">↗</span></span></a><a class="project-card project-1" href="https://sake92.github.io/sharaf/"><span class="project-number">02 / SCALA &amp; THE JVM</span><span class="project-symbol" aria-hidden="true">↗</span>
+      <h3>Sharaf</h3>
+      <p>Minimalistic Scala 3 web framework.</p>
+      <span class="card-link">Explore project <span aria-hidden="true">↗</span></span></a><a class="project-card project-2" href="https://github.com/sake92/deder"><span class="project-number">03 / SCALA &amp; THE JVM</span><span class="project-symbol" aria-hidden="true">⌘</span>
+      <h3>Deder</h3>
+      <p>JVM build tool with concurrent task execution.</p>
+      <span class="card-link">Explore project <span aria-hidden="true">↗</span></span></a>
+    </div>
+    <details class="more-projects">
+     <summary>More from my workbench <span>8 projects</span></summary>
+     <div class="project-list">
+      <a href="https://github.com/sake92/flatmark"><strong>Flatmark</strong><span>static site generator for Markdown</span><span aria-hidden="true">↗</span></a><a href="https://github.com/sake92/tupson"><strong>Tupson</strong><span>minimalistic Scala 3 library for reading and writing JSON</span><span aria-hidden="true">↗</span></a><a href="https://github.com/sake92/squery"><strong>Squery</strong><span>Scala 3 library for type-safe database access with plain SQL</span><span aria-hidden="true">↗</span></a><a href="https://github.com/sake92/regenesca"><strong>Regenesca</strong><span>Scala source code generator that preserves manually added code</span><span aria-hidden="true">↗</span></a><a href="https://github.com/sake92/codeps"><strong>codeps</strong><span>tool for analyzing code dependencies and structure</span><span aria-hidden="true">↗</span></a><a href="https://github.com/sake92/hepek"><strong>Hepek</strong><span>static site generator</span><span aria-hidden="true">↗</span></a><a href="https://github.com/sake92/openapi4s"><strong>OpenApi4s</strong><span>OpenApi generators for Scala</span><span aria-hidden="true">↗</span></a><a href="https://github.com/sake92/nand2tetris"><strong>nand2tetris solutions</strong><span>CPU, assembler, VM, and a Programming Language implementation</span><span aria-hidden="true">↗</span></a>
+     </div>
+    </details>
+   </section>
+   <section class="contract-section" id="contracting" aria-labelledby="contract-title">
+    <div>
+     <p class="eyebrow">02 / WORK TOGETHER</p>
+     <h2 id="contract-title">Your next project.
+      <br>
+      A hands-on developer.<a href="#contract-title" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
+    </div>
+    <div>
+     <p>I also work as an independent contractor through SaCode. If you’re building a web application, working with Scala, or improving your developer tools, let’s talk.</p>
+     <ul class="service-tags">
+      <li>Scala backends</li>
+      <li>Web applications</li>
+      <li>Developer tooling</li>
+     </ul>
+     <a class="text-link" href="#contact">Tell me what you’re building <span aria-hidden="true">↗</span></a>
+    </div>
+   </section>
+   <section class="writing-section" id="writing" aria-labelledby="writing-title">
+    <div class="section-heading">
+     <div>
+      <p class="eyebrow">03 / WORDS &amp; IDEAS</p>
+      <h2 id="writing-title">Learn. Build. Pass it on.<a href="#writing-title" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
+     </div>
+    </div>
+    <div class="writing-grid">
+     <a class="book-card" href="https://a.co/d/bVxMBe4">
+      <div class="book-cover" aria-hidden="true">
+       <span>LEARN
+        <br>PROGRAMMING
+        <br>WITH</span><strong>FlowRun</strong><span class="book-line">◇
+        <br>│
+        <br>▱</span><small>SAKIB HADŽIAVDIĆ</small>
+      </div>
+      <div>
+       <p class="eyebrow">THE BOOK</p>
+       <h3>Learn Programming
+        <br>
+        with FlowRun</h3>
+       <p>A starting point for beginner programmers, one flowchart at a time.</p>
+       <span class="card-link">Discover the book <span aria-hidden="true">↗</span></span>
+      </div>
+     </a>
+     <div class="writing-links">
+      <a href="https://blog.sake.ba/en"><span class="eyebrow">THE BLOG</span>
+       <h3>Notes from the journey. <span aria-hidden="true">↗</span></h3>
+       <p>Thoughts on programming and the things I learn along the way.</p></a><a href="https://github.com/sake92/notes"><span class="eyebrow">THE NOTEBOOK</span>
+       <h3>Always learning. <span aria-hidden="true">↗</span></h3>
+       <p>My collection of programming notes and references.</p></a>
+     </div>
+    </div>
+   </section>
+   <section class="talks-section" id="talks" aria-labelledby="talks-title">
+    <div class="section-heading">
+     <div>
+      <p class="eyebrow">04 / ON STAGE</p>
+      <h2 id="talks-title">Ideas worth sharing.<a href="#talks-title" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
+     </div>
+     <p>From local meetups to conference stages.</p>
+    </div>
+    <div class="talk-list">
+     <a class="talk" href="https://sake92.github.io/hungary-webkonf-2026/htmx/"><span class="talk-year">2026</span><span><strong>HTMX for Simpler Web Development</strong><small>Hungary Webkonf 2026</small></span><span aria-hidden="true">↗</span></a><a class="talk" href="https://sake92.github.io/bytexl-2025-flowrun/"><span class="talk-year">2025</span><span><strong>FlowRun: Building Visual Logic that Actually Flows</strong><small>ByteXL 2025</small></span><span aria-hidden="true">↗</span></a><a class="talk" href="https://sake92.github.io/javacro-2025-scala-htmx/"><span class="talk-year">2025</span><span><strong>Scala + HTMX</strong><small>JavaCro 2025</small></span><span aria-hidden="true">↗</span></a><a class="talk" href="https://sake92.github.io/scala-days-2025-regenesca/"><span class="talk-year">2025</span><span><strong>Regenesca: Refactoring Generator of Source Code for Scala</strong><small>Scala Days 2025</small></span><span aria-hidden="true">↗</span></a>
+    </div>
+    <details class="older-talks">
+     <summary>Earlier talks <span>2018–2020</span></summary>
+     <div class="talk-list">
+      <a class="talk" href="https://sake.ba/presentations/2020-09-09%20Amber%20-%20JUGBA"><span class="talk-year">2020</span><span><strong>Project Amber</strong><small>JUGBA 2020</small></span><span aria-hidden="true">↗</span></a><a class="talk" href="https://sake.ba/presentations/2020-01-07%20Writing%20an%20interpreter%20-%20OpenWeb%20Sarajevo"><span class="talk-year">2020</span><span><strong>Writing an Interpreter</strong><small>OpenWeb Sarajevo 2020</small></span><span aria-hidden="true">↗</span></a><a class="talk" href="https://sake.ba/presentations/2018-10-27%20OpenSource%20-%20Hacktoberfest%20Sarajevo"><span class="talk-year">2018</span><span><strong>Open Source</strong><small>Hacktoberfest Sarajevo 2018</small></span><span aria-hidden="true">↗</span></a><a class="talk" href="https://sake.ba/presentations/2018-09-08%20FP%20intro%20-%20freeCodeCamp%20Sarajevo"><span class="talk-year">2018</span><span><strong>FP Intro</strong><small>freeCodeCamp Sarajevo 2018</small></span><span aria-hidden="true">↗</span></a><a class="talk" href="https://sake.ba/presentations/2018-08-28%20Hepek%20-%20OpenWeb%20Sarajevo"><span class="talk-year">2018</span><span><strong>Hepek</strong><small>OpenWeb Sarajevo 2018</small></span><span aria-hidden="true">↗</span></a><a class="talk" href="https://sake.ba/presentations/2018-01-23%20Scala%20intro%20-%20OpenWeb%20Sarajevo"><span class="talk-year">2018</span><span><strong>Scala Intro</strong><small>OpenWeb Sarajevo 2018</small></span><span aria-hidden="true">↗</span></a>
+     </div>
+    </details>
+   </section>
+   <section class="contact-section" id="contact" aria-labelledby="contact-title">
+    <p class="eyebrow">HAVE SOMETHING IN MIND?</p>
+    <h2 id="contact-title">Let’s make it <em>work.</em><a href="#contact-title" class="flatmark-anchor" aria-label="Anchor"> 🔗</a></h2>
+    <p>A project, a collaboration, or a good programming conversation.
+     <br>
+     I’d love to hear what you’re thinking.</p>
+    <a class="button" href="https://www.linkedin.com/in/sakib-hadziavdic">Get in touch on LinkedIn <span aria-hidden="true">↗</span></a>
+   </section>
   </main>
-  <footer class="pico container">sake.ba</footer>
-  <script>
-if (window.matchMedia('(max-width: 850px)').matches) {
-    document.querySelectorAll('body > main > div > aside > details').forEach(details => { details.open = false; });
-}
-</script>
-  <script src="/scripts/code-copy.js"></script>
+  <footer class="site-footer wrap">
+   <div>
+    <a class="wordmark" href="/">sake<span>.</span>ba</a>
+    <p>Sakib Hadžiavdić · Independent contractor at SaCode</p>
+   </div>
+   <nav aria-label="Social links">
+    <a href="https://github.com/sake92">GitHub ↗</a><a href="https://stackoverflow.com/users/4496364/insan-e">Stack Overflow ↗</a><a href="https://www.linkedin.com/in/sakib-hadziavdic">LinkedIn ↗</a>
+   </nav>
+  </footer>
  </body>
 </html>
