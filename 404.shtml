@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="bs">
+<html lang="en">
  <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -19,9 +19,9 @@
     <a href="/">sake.ba</a>
     <div></div>
     <details class="dropdown">
-     <summary>Bosnian</summary>
+     <summary>English</summary>
      <ul dir="rtl">
-      <li><a href="/en">English</a></li>
+      <li><a href="/bs">Bosnian</a></li>
      </ul>
     </details>
    </nav>
