@@ -1,6 +1,9 @@
 name: sake.ba
 lang: en
 
+theme:
+  enabled: false
+
 search:
   enabled: false
 code_highlight:

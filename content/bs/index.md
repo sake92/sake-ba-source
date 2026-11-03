@@ -1,63 +1,44 @@
 ---
-title: Home
-description: sake.ba je lična web stranica od Sakiba Hadžiavdića
+title: Sakib Hadžiavdić — Programer i samostalni saradnik
+description: Programer, autor softvera otvorenog koda i samostalni saradnik. Scala aplikacije, razvojni alati i alati za učenje programiranja.
+layout: home.html
+pagination:
+  enabled: false
 ---
-
-# Hello World! 🌍
-
-Pozz! Ja sam Sakib. 🙋‍♂️  
-Dobrodošli na moju web stranicu.
-
-## Pišem
-- knjigu [Naučite programiranje uz FlowRun](https://leanpub.com/nauciteprogramiranjeuzflowrun) za početnike u programiranju
-- [blog](https://blog.sake.ba) uglavnom o programiranju
-- [bilješke](https://github.com/sake92/notes)
-
-
-## Pravim
-{%
-set projects = [
-    { "label": "FlowRun", "link": "https://flowrun.io/", "desc": "flowchart programi za web" },
-    { "label": "Sharaf", "link": "https://sake92.github.io/sharaf/", "desc": "Minimalistički Scala 3 web framework" },
-    { "label": "Deder", "link": "https://github.com/sake92/deder", "desc": "JVM build alat sa konkurentnim izvršavanjem zadataka" },
-    { "label": "Flatmark", "link": "https://github.com/sake92/flatmark", "desc": "generator statičkih web stranica iz Markdowna" },
-    { "label": "Tupson", "link": "https://github.com/sake92/tupson", "desc": "minimalistička Scala 3 biblioteka za čitanje i pisanje JSON-a" },
-    { "label": "Squery", "link": "https://github.com/sake92/squery", "desc": "Scala 3 biblioteka za tipski siguran pristup bazama uz obični SQL" },
-    { "label": "Regenesca", "link": "https://github.com/sake92/regenesca", "desc": "generator Scala koda koji čuva ručno dodane izmjene" },
-    { "label": "codeps", "link": "https://github.com/sake92/codeps", "desc": "alat za analizu zavisnosti i strukture koda" },
-    { "label": "Hepek", "link": "https://github.com/sake92/hepek", "desc": "static site generator" },
-    { "label": "OpenApi4s", "link": "https://github.com/sake92/openapi4s", "desc": "OpenApi generatori za Scalu" },
-    { "label": "nand2tetris solutions", "link": "https://github.com/sake92/nand2tetris", "desc": "implementacija CPU, assemblera, VM-a, i programskog jezika" }
-]
-%}
-
-{% for project in projects %}
-- [{{ project.label }}]({{ project.link }}) - {{ project.desc }}
-
-{% endfor %}
-
-
-## Prezentujem
-
-- [HTMX for Simpler Web Development](https://sake92.github.io/hungary-webkonf-2026/htmx/) - Hungary Webkonf 2026
-- [FlowRun: Building Visual Logic that Actually Flows](https://sake92.github.io/bytexl-2025-flowrun/) - ByteXL 2025
-- [Scala + HTMX](https://sake92.github.io/javacro-2025-scala-htmx/) - JavaCro 2025
-- [Regenesca: Refactoring Generator of Source Code for Scala](https://sake92.github.io/scala-days-2025-regenesca/) - Scala Days 2025
-- [Project Amber](https://sake.ba/presentations/2020-09-09%20Amber%20-%20JUGBA) - JUGBA 2020
-- [Writing an Interpreter](https://sake.ba/presentations/2020-01-07%20Writing%20an%20interpreter%20-%20OpenWeb%20Sarajevo) - OpenWeb Sarajevo 2020
-- [Open Source](https://sake.ba/presentations/2018-10-27%20OpenSource%20-%20Hacktoberfest%20Sarajevo) - Hacktoberfest Sarajevo 2018
-- [FP Intro](https://sake.ba/presentations/2018-09-08%20FP%20intro%20-%20freeCodeCamp%20Sarajevo) - freeCodeCamp Sarajevo 2018
-- [Hepek](https://sake.ba/presentations/2018-08-28%20Hepek%20-%20OpenWeb%20Sarajevo) - OpenWeb Sarajevo 2018
-- [Scala Intro](https://sake.ba/presentations/2018-01-23%20Scala%20intro%20-%20OpenWeb%20Sarajevo) - OpenWeb Sarajevo 2018
-
-
-## O meni
-
-[github](https://github.com/sake92),
-[stackoverflow](https://stackoverflow.com/users/4496364/insan-e),
-[linkedin](https://www.linkedin.com/in/sakib-hadziavdic)
-
-
-## Legalne stvari
-
-Imam obrt [SaCode](https://sacode.dev/).
+<section class="hero" aria-labelledby="intro-title">
+  <div class="hero-copy">
+    <p class="eyebrow">PROGRAMER · AUTOR · SAMOSTALNI SARADNIK</p>
+    <h1 id="intro-title">Zdravo, ja sam Sakib.<br>Ideje pretvaram<br><em>u stvarnost.</em></h1>
+    <p class="intro">Pravim Scala aplikacije, razvojne alate i alate za učenje programiranja. Volim koristan softver, jasne ideje i dijeliti ono što naučim.</p>
+    <div class="actions"><a class="button" href="#contact">Razgovarajmo o projektu <span aria-hidden="true">↗</span></a><a class="text-link" href="#work">Pogledajte moj rad <span aria-hidden="true">↓</span></a></div>
+  </div>
+  <div class="flow-art" aria-hidden="true">
+    <span class="art-note">malo logike. mnogo mogućnosti.</span>
+    <svg viewBox="0 0 400 440" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="currentColor" opacity=".16"/></pattern></defs>
+      <rect width="400" height="440" fill="url(#dots)"/>
+      <g stroke="currentColor" stroke-width="1.6"><path d="M200 93v45m0 100v48m-67-98H68v166h81m118-166h65v166h-81M200 378v32"/><rect x="137" y="43" width="126" height="50" rx="25" class="flow-start"/><path d="m200 130 76 58-76 58-76-58z" class="flow-decision"/><rect x="119" y="290" width="162" height="88" rx="8" class="flow-build"/></g>
+      <g fill="currentColor" text-anchor="middle" class="flow-text"><text x="200" y="74">ideja</text><text x="200" y="194">šta ako?</text><text x="200" y="330">napravi nešto</text><text x="200" y="350">korisno.</text><text x="88" y="179" class="flow-label">probaj</text><text x="308" y="179" class="flow-label">uči</text></g>
+      <circle cx="200" cy="413" r="5" fill="currentColor"/><path d="m195 278 5 8 5-8m-13-157 8 9 8-9" stroke="currentColor" stroke-width="1.6"/>
+    </svg>
+    <span class="art-caption">IDEJA → EKSPERIMENT → NEŠTO STVARNO</span>
+  </div>
+</section>
+<section class="work-section" id="work" aria-labelledby="work-title">
+  <div class="section-heading"><div><p class="eyebrow">01 / OTVORENI KOD</p><h2 id="work-title">Napravljeno da koristi.</h2></div><p>Neki od mojih projekata.<br>Otvorenog koda, spremni za istraživanje.</p></div>
+  <div class="project-grid"><a class="project-card project-0" href="https://flowrun.io/"><span class="project-number">01 / VIZUELNO PROGRAMIRANJE</span><span class="project-symbol" aria-hidden="true">◇</span><h3>FlowRun</h3><p>Dijagrami toka koje možete izvršavati na webu.</p><span class="card-link">Pogledajte projekat <span aria-hidden="true">↗</span></span></a><a class="project-card project-1" href="https://sake92.github.io/sharaf/"><span class="project-number">02 / SCALA I JVM</span><span class="project-symbol" aria-hidden="true">↗</span><h3>Sharaf</h3><p>Minimalistički Scala 3 web framework.</p><span class="card-link">Pogledajte projekat <span aria-hidden="true">↗</span></span></a><a class="project-card project-2" href="https://github.com/sake92/deder"><span class="project-number">03 / SCALA I JVM</span><span class="project-symbol" aria-hidden="true">⌘</span><h3>Deder</h3><p>JVM alat za izgradnju projekata s paralelnim izvršavanjem zadataka.</p><span class="card-link">Pogledajte projekat <span aria-hidden="true">↗</span></span></a></div>
+  <details class="more-projects"><summary>Još iz moje radionice <span>8 projekata</span></summary><div class="project-list"><a href="https://github.com/sake92/flatmark"><strong>Flatmark</strong><span>generator statičkih web stranica iz Markdowna</span><span aria-hidden="true">↗</span></a><a href="https://github.com/sake92/tupson"><strong>Tupson</strong><span>minimalistička Scala 3 biblioteka za čitanje i pisanje JSON-a</span><span aria-hidden="true">↗</span></a><a href="https://github.com/sake92/squery"><strong>Squery</strong><span>Scala 3 biblioteka za tipski siguran pristup bazama uz obični SQL</span><span aria-hidden="true">↗</span></a><a href="https://github.com/sake92/regenesca"><strong>Regenesca</strong><span>generator Scala koda koji čuva ručno dodane izmjene</span><span aria-hidden="true">↗</span></a><a href="https://github.com/sake92/codeps"><strong>codeps</strong><span>alat za analizu zavisnosti i strukture koda</span><span aria-hidden="true">↗</span></a><a href="https://github.com/sake92/hepek"><strong>Hepek</strong><span>generator statičkih web stranica</span><span aria-hidden="true">↗</span></a><a href="https://github.com/sake92/openapi4s"><strong>OpenApi4s</strong><span>OpenAPI generatori za Scalu</span><span aria-hidden="true">↗</span></a><a href="https://github.com/sake92/nand2tetris"><strong>nand2tetris rješenja</strong><span>implementacija procesora, asemblera, virtuelne mašine i programskog jezika</span><span aria-hidden="true">↗</span></a></div></details>
+</section>
+<section class="contract-section" id="contracting" aria-labelledby="contract-title">
+  <div><p class="eyebrow">02 / SARAĐUJMO</p><h2 id="contract-title">Vaš sljedeći projekat.<br>Od ideje do realizacije.</h2></div>
+  <div><p>Radim i kao samostalni saradnik kroz svoj obrt SaCode. Ako razvijate web aplikaciju, radite sa Scalom ili unapređujete svoje razvojne alate, razgovarajmo.</p><ul class="service-tags"><li>Scala backend</li><li>Web aplikacije</li><li>Razvojni alati</li></ul><a class="text-link" href="#contact">Recite mi šta razvijate <span aria-hidden="true">↗</span></a></div>
+</section>
+<section class="writing-section" id="writing" aria-labelledby="writing-title">
+  <div class="section-heading"><div><p class="eyebrow">03 / RIJEČI I IDEJE</p><h2 id="writing-title">Nauči. Napravi. Podijeli.</h2></div></div>
+  <div class="writing-grid"><a class="book-card" href="https://leanpub.com/nauciteprogramiranjeuzflowrun"><div class="book-cover" aria-hidden="true"><span>NAUČITE<br>PROGRAMIRANJE<br>UZ</span><strong>FlowRun</strong><span class="book-line">◇<br>│<br>▱</span><small>SAKIB HADŽIAVDIĆ</small></div><div><p class="eyebrow">KNJIGA</p><h3>Naučite programiranje<br>uz FlowRun</h3><p>Prvi koraci u programiranju, dijagram po dijagram.</p><span class="card-link">Pogledajte knjigu <span aria-hidden="true">↗</span></span></div></a><div class="writing-links"><a href="https://blog.sake.ba"><span class="eyebrow">BLOG</span><h3>Bilješke s puta. <span aria-hidden="true">↗</span></h3><p>Razmišljanja o programiranju i stvarima koje usput naučim.</p></a><a href="https://github.com/sake92/notes"><span class="eyebrow">BILJEŽNICA</span><h3>Uvijek učim. <span aria-hidden="true">↗</span></h3><p>Moja zbirka bilješki i referenci o programiranju.</p></a></div></div>
+</section>
+<section class="talks-section" id="talks" aria-labelledby="talks-title">
+  <div class="section-heading"><div><p class="eyebrow">04 / PREDAVANJA</p><h2 id="talks-title">Ideje koje vrijedi podijeliti.</h2></div><p>Od lokalnih okupljanja do konferencijskih pozornica.</p></div>
+  <div class="talk-list"><a class="talk" href="https://sake92.github.io/hungary-webkonf-2026/htmx/"><span class="talk-year">2026</span><span><strong>HTMX for Simpler Web Development</strong><small>Hungary Webkonf 2026</small></span><span aria-hidden="true">↗</span></a><a class="talk" href="https://sake92.github.io/bytexl-2025-flowrun/"><span class="talk-year">2025</span><span><strong>FlowRun: Building Visual Logic that Actually Flows</strong><small>ByteXL 2025</small></span><span aria-hidden="true">↗</span></a><a class="talk" href="https://sake92.github.io/javacro-2025-scala-htmx/"><span class="talk-year">2025</span><span><strong>Scala + HTMX</strong><small>JavaCro 2025</small></span><span aria-hidden="true">↗</span></a><a class="talk" href="https://sake92.github.io/scala-days-2025-regenesca/"><span class="talk-year">2025</span><span><strong>Regenesca: Refactoring Generator of Source Code for Scala</strong><small>Scala Days 2025</small></span><span aria-hidden="true">↗</span></a></div><details class="older-talks"><summary>Ranija predavanja <span>2018–2020</span></summary><div class="talk-list"><a class="talk" href="https://sake.ba/presentations/2020-09-09%20Amber%20-%20JUGBA"><span class="talk-year">2020</span><span><strong>Project Amber</strong><small>JUGBA 2020</small></span><span aria-hidden="true">↗</span></a><a class="talk" href="https://sake.ba/presentations/2020-01-07%20Writing%20an%20interpreter%20-%20OpenWeb%20Sarajevo"><span class="talk-year">2020</span><span><strong>Writing an Interpreter</strong><small>OpenWeb Sarajevo 2020</small></span><span aria-hidden="true">↗</span></a><a class="talk" href="https://sake.ba/presentations/2018-10-27%20OpenSource%20-%20Hacktoberfest%20Sarajevo"><span class="talk-year">2018</span><span><strong>Open Source</strong><small>Hacktoberfest Sarajevo 2018</small></span><span aria-hidden="true">↗</span></a><a class="talk" href="https://sake.ba/presentations/2018-09-08%20FP%20intro%20-%20freeCodeCamp%20Sarajevo"><span class="talk-year">2018</span><span><strong>FP Intro</strong><small>freeCodeCamp Sarajevo 2018</small></span><span aria-hidden="true">↗</span></a><a class="talk" href="https://sake.ba/presentations/2018-08-28%20Hepek%20-%20OpenWeb%20Sarajevo"><span class="talk-year">2018</span><span><strong>Hepek</strong><small>OpenWeb Sarajevo 2018</small></span><span aria-hidden="true">↗</span></a><a class="talk" href="https://sake.ba/presentations/2018-01-23%20Scala%20intro%20-%20OpenWeb%20Sarajevo"><span class="talk-year">2018</span><span><strong>Scala Intro</strong><small>OpenWeb Sarajevo 2018</small></span><span aria-hidden="true">↗</span></a></div></details>
+</section>
+<section class="contact-section" id="contact" aria-labelledby="contact-title"><p class="eyebrow">IMATE IDEJU?</p><h2 id="contact-title">Pretvorimo je <em>u stvarnost.</em></h2><p>Projekat, saradnja ili dobar razgovor o programiranju.<br>Rado ću čuti šta imate na umu.</p><a class="button" href="https://www.linkedin.com/in/sakib-hadziavdic">Javite se na LinkedInu <span aria-hidden="true">↗</span></a></section>

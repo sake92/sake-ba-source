@@ -1,0 +1,37 @@
+{% if page.lang.code == "bs" %}
+{% set home_url = "/bs/" %}
+{% set skip_label = "Preskoči na sadržaj" %}
+{% set home_label = "sake.ba početna" %}
+{% set nav_label = "Glavna navigacija" %}
+{% set social_label = "Društvene mreže" %}
+{% set contractor_label = "Samostalni saradnik · obrt SaCode" %}
+{% else %}
+{% set home_url = "/" %}
+{% set skip_label = "Skip to content" %}
+{% set home_label = "sake.ba home" %}
+{% set nav_label = "Main navigation" %}
+{% set social_label = "Social links" %}
+{% set contractor_label = "Independent contractor at SaCode" %}
+{% endif %}
+<!doctype html>
+<html lang="{{ page.lang.code }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="{{ page.description }}">
+  <meta name="theme-color" content="#f7f6f0">
+  <title>{{ page.title }} | {{ site.name }}</title>
+  <link rel="icon" href="/images/favicon.png" type="image/png">
+  <link rel="stylesheet" href="/styles/home.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">{{ skip_label }}</a>
+  <header class="site-header wrap">
+    <a class="wordmark" href="{{ home_url }}" aria-label="{{ home_label }}">sake<span>.</span>ba<span class="wordmark-dot" aria-hidden="true"></span></a>
+    <nav aria-label="{{ nav_label }}">{% if page.lang.code == "bs" %}<a href="{{ home_url }}#work">Projekti</a><a href="{{ home_url }}#writing">Pišem</a><a href="{{ home_url }}#talks">Predavanja</a><a class="nav-contact" href="{{ home_url }}#contact">Razgovarajmo <span aria-hidden="true">↗</span></a>{% else %}<a href="{{ home_url }}#work">Work</a><a href="{{ home_url }}#writing">Writing</a><a href="{{ home_url }}#talks">Talks</a><a class="nav-contact" href="{{ home_url }}#contact">Let’s talk <span aria-hidden="true">↗</span></a>{% endif %}{% if page.lang.code == "bs" %}<a class="language-link" href="/" lang="en" hreflang="en" aria-label="English">EN</a>{% else %}<a class="language-link" href="/bs/" lang="bs" hreflang="bs" aria-label="Bosanski">BS</a>{% endif %}</nav>
+  </header>
+  <main id="main" class="wrap">{% block content %}{{ page.content }}{% endblock %}</main>
+  <footer class="site-footer wrap"><div><a class="wordmark" href="{{ home_url }}">sake<span>.</span>ba</a><p>Sakib Hadžiavdić · {{ contractor_label }}</p></div><nav aria-label="{{ social_label }}"><a href="https://github.com/sake92">GitHub ↗</a><a href="https://stackoverflow.com/users/4496364/insan-e">Stack Overflow ↗</a><a href="https://www.linkedin.com/in/sakib-hadziavdic">LinkedIn ↗</a></nav></footer>
+</body>
+</html>
