@@ -5,41 +5,51 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
   <meta name="description" content="sake.ba is a personal website belonging to Sakib Hadžiavdić">
-  <title> Not found | sake.ba </title>
+  <title>Not found | sake.ba</title>
   <link rel="shortcut icon" href="/images/favicon.png" type="image/png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.conditional.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles/default.css">
  </head>
  <body>
   <header class="pico container">
-   <nav>
-    <ul>
-     <li><a href="/">Home</a></li>
-    </ul>
-    <ul>
-     <li>
-      <details class="dropdown">
-       <summary> Bosanski </summary>
-       <ul dir="rtl">
-        <li><a href="/en">English</a></li>
-       </ul>
-      </details>
-     </li>
-    </ul>
+   <nav aria-label="Main navigation">
+    <a href="/">sake.ba</a>
+    <div></div>
+    <details class="dropdown">
+     <summary>Bosnian</summary>
+     <ul dir="rtl">
+      <li><a href="/en">English</a></li>
+     </ul>
+    </details>
    </nav>
   </header>
+  <script>
+for (const link of document.querySelectorAll('body > header > nav > div > a')) {
+    const path = new URL(link.href).pathname.replace(/\/$/, '');
+    const current = window.location.pathname;
+    if (current === path || current.startsWith(path + '/')) link.setAttribute('aria-current', 'page');
+}
+</script>
   <main class="pico container">
-   <div class="grid">
-    <div></div>
-    <div></div>
-    <div></div>
+   <div>
+    <div class="content">
+     <p>This content is not available in your country..</p>
+     <p>Sorry about that. 😿</p>
+     <hr>
+     <p>Just kidding, there's nothing here! 😸</p>
+     <p><a href="/">Go back to homepage</a></p>
+    </div>
    </div>
-   <p>This content is not available in your country..</p>
-   <p>Sorry about that. 😿</p>
-   <hr>
-   <p>Just kidding, there's nothing here! 😸</p>
-   <p><a href="/">Go back to homepage</a></p>
   </main>
   <footer class="pico container">sake.ba</footer>
+  <script>
+if (window.matchMedia('(max-width: 850px)').matches) {
+    document.querySelectorAll('body > main > div > aside > details').forEach(details => { details.open = false; });
+}
+</script>
+  <script src="/scripts/code-copy.js"></script>
  </body>
 </html>
