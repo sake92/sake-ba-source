@@ -1,33 +1,34 @@
 ---
 title: Home
-description: sake.ba je lična web stranica od Sakiba Hadžiavdića
+description: sake.ba is a personal website belonging to Sakib Hadžiavdić
 ---
 
 # Hello World! 🌍
 
-Pozz! Ja sam Sakib. 🙋‍♂️  
-Dobrodošli na moju web stranicu.
-
-## Pišem
-- knjigu [Naučite programiranje uz FlowRun](https://leanpub.com/nauciteprogramiranjeuzflowrun) za početnike u programiranju
-- [blog](https://blog.sake.ba) uglavnom o programiranju
-- [bilješke](https://github.com/sake92/notes)
+Hi! I am Sakib. 🙋‍♂️\
+Welcome to my personal website.
 
 
-## Pravim
+## Writing
+- book [Learn Programming with FlowRun](https://a.co/d/bVxMBe4) for beginner programmers
+- [blog](https://blog.sake.ba/en) mostly about programming
+- [notes](https://github.com/sake92/notes)
+
+
+## Open Source Software
 {%
 set projects = [
-    { "label": "FlowRun", "link": "https://flowrun.io/", "desc": "flowchart programi za web" },
-    { "label": "Sharaf", "link": "https://sake92.github.io/sharaf/", "desc": "Minimalistički Scala 3 web framework" },
-    { "label": "Deder", "link": "https://github.com/sake92/deder", "desc": "JVM build alat sa konkurentnim izvršavanjem zadataka" },
-    { "label": "Flatmark", "link": "https://github.com/sake92/flatmark", "desc": "generator statičkih web stranica iz Markdowna" },
-    { "label": "Tupson", "link": "https://github.com/sake92/tupson", "desc": "minimalistička Scala 3 biblioteka za čitanje i pisanje JSON-a" },
-    { "label": "Squery", "link": "https://github.com/sake92/squery", "desc": "Scala 3 biblioteka za tipski siguran pristup bazama uz obični SQL" },
-    { "label": "Regenesca", "link": "https://github.com/sake92/regenesca", "desc": "generator Scala koda koji čuva ručno dodane izmjene" },
-    { "label": "codeps", "link": "https://github.com/sake92/codeps", "desc": "alat za analizu zavisnosti i strukture koda" },
+    { "label": "FlowRun", "link": "https://flowrun.io/", "desc": "runnable flowcharts for web" },
+    { "label": "Sharaf", "link": "https://sake92.github.io/sharaf/", "desc": "Minimalistic Scala 3 web framework" },
+    { "label": "Deder", "link": "https://github.com/sake92/deder", "desc": "JVM build tool with concurrent task execution" },
+    { "label": "Flatmark", "link": "https://github.com/sake92/flatmark", "desc": "static site generator for Markdown" },
+    { "label": "Tupson", "link": "https://github.com/sake92/tupson", "desc": "minimalistic Scala 3 library for reading and writing JSON" },
+    { "label": "Squery", "link": "https://github.com/sake92/squery", "desc": "Scala 3 library for type-safe database access with plain SQL" },
+    { "label": "Regenesca", "link": "https://github.com/sake92/regenesca", "desc": "Scala source code generator that preserves manually added code" },
+    { "label": "codeps", "link": "https://github.com/sake92/codeps", "desc": "tool for analyzing code dependencies and structure" },
     { "label": "Hepek", "link": "https://github.com/sake92/hepek", "desc": "static site generator" },
-    { "label": "OpenApi4s", "link": "https://github.com/sake92/openapi4s", "desc": "OpenApi generatori za Scalu" },
-    { "label": "nand2tetris solutions", "link": "https://github.com/sake92/nand2tetris", "desc": "implementacija CPU, assemblera, VM-a, i programskog jezika" }
+    { "label": "OpenApi4s", "link": "https://github.com/sake92/openapi4s", "desc": "OpenApi generators for Scala" },
+    { "label": "nand2tetris solutions", "link": "https://github.com/sake92/nand2tetris", "desc": "CPU, assembler, VM, and a Programming Language implementation" }
 ]
 %}
 
@@ -37,7 +38,7 @@ set projects = [
 {% endfor %}
 
 
-## Prezentujem
+## Talks
 
 - [HTMX for Simpler Web Development](https://sake92.github.io/hungary-webkonf-2026/htmx/) - Hungary Webkonf 2026
 - [FlowRun: Building Visual Logic that Actually Flows](https://sake92.github.io/bytexl-2025-flowrun/) - ByteXL 2025
@@ -51,13 +52,13 @@ set projects = [
 - [Scala Intro](https://sake.ba/presentations/2018-01-23%20Scala%20intro%20-%20OpenWeb%20Sarajevo) - OpenWeb Sarajevo 2018
 
 
-## O meni
+## About
 
 [github](https://github.com/sake92),
 [stackoverflow](https://stackoverflow.com/users/4496364/insan-e),
 [linkedin](https://www.linkedin.com/in/sakib-hadziavdic)
 
 
-## Legalne stvari
+## Legal
 
-Imam obrt [SaCode](https://sacode.dev/).
+I have my sole proprietorship company [SaCode](https://sacode.dev/).
