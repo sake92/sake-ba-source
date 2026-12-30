@@ -16,9 +16,9 @@ export const QUESTIONS = [
 // Poruka na kraju: uzima se prva čiji "from" rezultat dostiže.
 export const VERDICTS = [
   { from: 10, title: "Ovo je za desetku ćevapa!", text: "Velika lepina, ekstra luk, i jogurt pride." },
-  { from: 9, title: "Svaka čast!", text: "Sedmica u cijeloj lepini. Malo je falilo za desetku." },
-  { from: 7, title: "Dobro je, dobro!", text: "Sedmica u cijeloj lepini." },
-  { from: 5, title: "Može to i bolje", text: "Petica u pola lepine." },
+  { from: 9, title: "Svaka čast!", text: "Osvajaš sedmicu u cijeloj lepini. Malo je falilo za desetku." },
+  { from: 7, title: "Dobro je, dobro!", text: "Osvajaš sedmicu u cijeloj lepini." },
+  { from: 5, title: "Može to i bolje", text: "Osvajaš peticu u pola lepine." },
   { from: 0, title: "Jedan ćevap", text: "Tek da potpodiš želudac. Hajde još jednom!" },
 ];
 export const verdict = score => VERDICTS.find(v => score >= v.from);
