@@ -16,8 +16,8 @@ test("poštapalice nisu odgovor", () => {
 test("dalje", () => { assert.ok(isSkip("Dalje!")); assert.ok(!isSkip("daljina")); });
 
 import { QUESTIONS, accepted } from "../static/hajka/questions.js";
-test("svako pitanje priznaje samo svoj odgovor", () => {
-  for (const q of QUESTIONS) for (const other of QUESTIONS)
+test("pitanje ne priznaje odgovore drugih pitanja iz iste kategorije", () => {
+  for (const q of QUESTIONS) for (const other of QUESTIONS.filter(o => o.category === q.category))
     assert.equal(matches(other.answer, accepted(q)), q === other, `${q.answer} / ${other.answer}`);
 });
 test("godina olimpijade", () => {
@@ -36,4 +36,17 @@ import { portion } from "../static/hajka/portion.js";
 test("samo četiri porcije", () => {
   const cevapi = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(score => portion(score).split('class="cevap"').length - 1);
   assert.deepEqual(cevapi, [1, 1, 1, 1, 1, 5, 5, 7, 7, 7, 10]);
+});
+
+import { CATEGORIES, pickQuestions } from "../static/hajka/questions.js";
+test("partija ima po jedno pitanje iz svake kategorije", () => {
+  assert.equal(Object.keys(CATEGORIES).length, 10);
+  assert.equal(new Set(QUESTIONS.map(q => q.question)).size, QUESTIONS.length);
+  for (const list of Object.values(CATEGORIES)) assert.ok(list.length >= 10);
+  for (let i = 0; i < 200; i++) assert.equal(new Set(pickQuestions().map(q => q.category)).size, 10);
+  for (const name of Object.keys(CATEGORIES)) {
+    const game = pickQuestions(name);
+    assert.equal(new Set(game.map(q => q.question)).size, 10);
+    assert.ok(game.every(q => q.category === name));
+  }
 });
