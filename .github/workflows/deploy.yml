@@ -28,8 +28,8 @@ jobs:
           grep -q "$GITHUB_SHA" static/hajka/index.html
       - name: Build
         run: |
-            FLATMARK_VERSION=0.3.0
-            curl -L https://github.com/sake92/flatmark/releases/download/v${FLATMARK_VERSION}/flatmark_${FLATMARK_VERSION}_amd64.deb -o flatmark.deb
+            FLATMARK_VERSION=0.4.0
+            curl -fL https://github.com/sake92/flatmark/releases/download/v${FLATMARK_VERSION}/flatmark_${FLATMARK_VERSION}_amd64.deb -o flatmark.deb
             sudo apt install -y ./flatmark.deb
             flatmark build
       - name: Deploy to GH Pages
