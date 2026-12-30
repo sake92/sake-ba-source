@@ -25,3 +25,15 @@ test("godina olimpijade", () => {
   for (const s of ["1984. godine", "hiljadu devetsto osamdeset četvrte", "Osamdeset četvrta", "84."]) assert.ok(matches(s, year), s);
   for (const s of ["1988.", "osamdeset treće", "osamdeset pete", "osamdeset šeste", "osamdeset osme", "osamdeset"]) assert.ok(!matches(s, year), s);
 });
+
+import { verdict } from "../static/hajka/questions.js";
+test("svaki rezultat ima poruku", () => {
+  for (let score = 0; score <= QUESTIONS.length; score++) assert.ok(verdict(score)?.title, String(score));
+  assert.match(verdict(10).title, /desetku/); assert.equal(verdict(9).title, "Svaka čast!"); assert.notEqual(verdict(8).title, "Svaka čast!");
+});
+
+import { portion } from "../static/hajka/portion.js";
+test("samo četiri porcije", () => {
+  const cevapi = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(score => portion(score).split('class="cevap"').length - 1);
+  assert.deepEqual(cevapi, [1, 1, 1, 1, 1, 5, 5, 7, 7, 7, 10]);
+});

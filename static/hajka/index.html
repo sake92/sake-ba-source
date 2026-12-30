@@ -19,8 +19,13 @@
   button { border: 0; background: #f2a33a; color: #1b1405; font-weight: 700; cursor: pointer; }
   button:disabled { opacity: .55; cursor: default; }
   input { flex: 1; min-width: 0; border: 1px solid #587064; background: #1d2d26; color: inherit; }
-  form { display: flex; gap: 8px; }
+  form { display: flex; flex-wrap: wrap; gap: 8px; }
+  #skip { flex-basis: 100%; border: 1px solid #587064; background: transparent; color: inherit; }
   :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  #chase { display: block; width: 100%; margin: 0 0 22px; }
+  .run { animation: run .5s ease-in-out infinite alternate; }
+  .hunter { animation-duration: .38s; }
+  @keyframes run { from { transform: translateY(2px) rotate(-1.5deg); } to { transform: translateY(-5px) rotate(1.5deg); } }
   #intro ul { list-style: none; margin: 0 0 24px; padding: 0; font-size: 21px; }
   #intro li { padding: 5px 0; }
   #intro strong { text-decoration: underline; text-decoration-color: #f2a33a; text-decoration-thickness: 3px; text-underline-offset: 5px; }
@@ -33,10 +38,24 @@
   #time { fill: #f3efe4; font-size: 46px; font-weight: 800; font-variant-numeric: tabular-nums; }
   #unit { fill: #c3d2c9; font-size: 13px; }
   #clock text { text-anchor: middle; }
-  #heard { min-height: 3em; color: #c3d2c9; }
-  #result { font-size: 24px; font-weight: 700; }
-  #result.ok { color: #8fe0a4; } #result.no { color: #ff9d8a; }
-  #progress { margin: 0 0 8px; }
+  #score { margin: 0; font-size: 64px; font-weight: 800; line-height: 1; color: #f2a33a; }
+  #plate { max-width: 340px; margin: 18px 0 20px; }
+  #plate svg { display: block; width: 100%; }
+  .cevap { animation: serve .35s backwards; }
+  @keyframes serve { from { opacity: 0; transform: translateY(-30px); } }
+  @media (prefers-reduced-motion: reduce) { .cevap, .run { animation: none; } }
+  #verdict { margin: 0 0 6px; }
+  #comment { margin: 0 0 26px; color: #c3d2c9; }
+  #heard { display: flex; align-items: center; gap: 14px; min-height: 64px; margin: 0 0 20px; padding: 10px 16px 10px 12px; border-radius: 16px; background: #1d2d26; }
+  #mic { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: #2b4036; font-size: 21px; }
+  .live #mic { background: #f2a33a; box-shadow: 0 0 0 calc(var(--level, 0) * 14px) rgb(242 163 58 / .35); transition: box-shadow .1s; }
+  #said { min-width: 0; overflow-wrap: anywhere; font-size: 24px; font-weight: 700; line-height: 1.25; }
+  #said.waiting { font-size: 18px; font-weight: 400; color: #c3d2c9; }
+  #result > * { display: block; }
+  #result strong { margin-bottom: 4px; font-size: 32px; line-height: 1.2; color: #f2a33a; }
+  #result .ok { color: #5fdc83; } #result .wrong { color: #ff5a4a; }
+  #result span { font-size: 21px; }
+  #result b { font-size: 30px; }
   #status, #progress { color: #c3d2c9; }
   #status:empty { display: none; }
   [hidden] { display: none !important; }
@@ -55,16 +74,50 @@
       <text id="unit" x="60" y="105">sekundi</text>
     </svg>
     <h2 id="question"></h2>
-    <p id="heard"></p>
-    <form id="typed"><input id="answer" autocomplete="off" aria-label="Upiši odgovor" placeholder="ili upiši odgovor"><button>Odgovori</button></form>
+    <div id="heard"><span id="mic" aria-hidden="true">👂</span><span id="said"></span></div>
+    <form id="typed"><input id="answer" autocomplete="off" aria-label="Upiši odgovor" placeholder="ili upiši odgovor"><button>Odgovori</button><button id="skip" type="button">Dalje</button></form>
     <p id="result" role="status"></p>
   </section>
   <section id="intro">
+    <svg id="chase" viewBox="0 0 560 250" role="img" aria-label="Vuk bježi kroz noć, lovac ga juri s fenjerom">
+      <defs>
+        <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#101d2a"/><stop offset="1" stop-color="#36584f"/></linearGradient>
+        <radialGradient id="glow"><stop stop-color="#ffd27a" stop-opacity=".95"/><stop offset=".25" stop-color="#f2a33a" stop-opacity=".45"/><stop offset="1" stop-color="#f2a33a" stop-opacity="0"/></radialGradient>
+        <clipPath id="frame"><rect width="560" height="250" rx="14"/></clipPath>
+        <path id="pine" d="M0-78L15-50H8L22-24H12L28 0H-28L-12-24H-22L-8-50H-15Z"/>
+      </defs>
+      <g clip-path="url(#frame)">
+        <rect width="560" height="250" fill="url(#sky)"/>
+        <g fill="#f3efe4" opacity=".7"><circle cx="60" cy="38" r="1.6"/><circle cx="142" cy="66" r="1.2"/><circle cx="214" cy="28" r="1.7"/><circle cx="290" cy="58" r="1.2"/><circle cx="516" cy="34" r="1.6"/><circle cx="330" cy="22" r="1.2"/></g>
+        <circle cx="424" cy="106" r="74" fill="#f6cf83"/><g fill="#e6b765"><circle cx="396" cy="74" r="11"/><circle cx="452" cy="62" r="7"/><circle cx="474" cy="100" r="9"/></g>
+        <path d="M0 158L70 104L130 146L206 88L290 152L360 128L450 160L560 118V250H0Z" fill="#27463f"/>
+        <g fill="#1a322c"><use href="#pine" x="30" y="192"/><use href="#pine" transform="translate(238 190) scale(.9)"/><use href="#pine" transform="translate(278 194) scale(.65)"/><use href="#pine" transform="translate(530 188) scale(1.1)"/><path d="M0 184Q140 168 280 188T560 178V250H0Z"/></g>
+        <path d="M0 214Q150 200 300 212T560 204V250H0Z" fill="#0a1411"/>
+        <g transform="translate(92 128)"><g class="run hunter">
+          <circle cx="66" cy="38" r="62" fill="url(#glow)"/>
+          <g fill="none" stroke="#0a1411" stroke-linecap="round" stroke-linejoin="round"><path d="M20 48L38 62L32 84L42 85" stroke-width="10"/><path d="M18 48L6 66L-14 72L-17 65" stroke-width="10"/><path d="M26 20L44 32L62 26" stroke-width="8"/><path d="M22 20L4 32L-4 22" stroke-width="8"/></g>
+          <path d="M14 14Q26 6 34 16L30 52Q18 58 8 50Z" fill="#0a1411"/>
+          <circle cx="31" cy="2" r="9" fill="#0a1411"/><path d="M12-3Q30-10 48-1L46 2Q30-4 13 1ZM21-5L25-17Q33-21 38-15L40-4Z" fill="#0a1411"/><path d="M24-14Q16-24 11-25Q14-15 22-9Z" fill="#c8553d"/>
+          <path d="M62 24V31" stroke="#0a1411" stroke-width="3"/><rect x="56" y="31" width="13" height="17" rx="3" fill="#ffe3a1" stroke="#0a1411" stroke-width="3"/>
+        </g></g>
+        <g transform="translate(346 116)"><g class="run wolf" fill="#0a1411">
+          <path d="M44 46Q42 66 24 70Q8 72-4 82L-1 88Q14 82 32 80Q56 76 66 54ZM100 52Q104 68 122 78L142 82L143 76L128 71Q118 62 118 48Z" fill="#050b09"/>
+          <path d="M38 32C22 22 6 26-8 42C8 38 20 48 36 46C38 54 34 58 26 63C16 68 10 76 0 80L4 87C16 84 22 76 32 73C48 70 58 64 64 55C78 60 90 64 104 62C114 70 132 72 150 70L160 72L161 66L150 63C138 64 128 60 120 54C126 48 130 42 134 38C144 37 152 35 158 32L162 26L158 22C150 20 144 16 137 11L136-4L128 6L121-3L117 9C110 14 106 22 98 26C78 32 56 24 38 32Z"/>
+          <path d="M130 15L138 18L132 20Z" fill="#f2a33a"/>
+        </g></g>
+      </g>
+    </svg>
     <ul>
-      <li>Deset pitanja o Bosni, po 10 sekundi.</li>
+      <li>10 pitanja, imaš 10 sekundi za svako da odgovoriš.</li>
       <li>Odgovaraš <strong>glasom</strong>.</li>
       <li>Kad ne znaš, reci „<strong>dalje</strong>”.</li>
     </ul>
+  </section>
+  <section id="end" role="status" hidden>
+    <p id="score"></p>
+    <div id="plate"></div>
+    <h2 id="verdict"></h2>
+    <p id="comment"></p>
   </section>
   <p id="status" role="status"></p>
   <button id="start">Kreni</button>

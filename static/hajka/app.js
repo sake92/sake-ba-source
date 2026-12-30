@@ -1,7 +1,9 @@
 const VERSION = new URL(import.meta.url).search;  // ?v=... iz index.html, da svi fajlovi budu iz iste objave
 const { matches, isSkip, isAnswer, normalize } = await import("./match.js" + VERSION);
-const { QUESTIONS, accepted } = await import("./questions.js" + VERSION);
+const { QUESTIONS, accepted, verdict } = await import("./questions.js" + VERSION);
+const { portion } = await import("./portion.js" + VERSION);
 
+const PER_GAME = 10;  // toliko se nasumično izvuče iz questions.js
 const SECONDS = 10;
 const PAUSE_MS = 1000, MAX_ANSWER_MS = 4000;  // od prve riječi: kraj nakon pauze ili najdužeg trajanja
 const NEXT_MS = 1800;  // koliko stoji rezultat prije sljedećeg pitanja
@@ -55,6 +57,7 @@ async function openMic() {
     if (!round || round.closing) return;
     // Pauza se mjeri po zvuku jer tekst kasni za glasom. Prag prati pozadinsku buku.
     const level = Math.sqrt(data.reduce((sum, v) => sum + v * v, 0) / data.length);
+    $("heard").style.setProperty("--level", Math.min(1, level * 12).toFixed(2));
     floor = level < floor ? level : Math.min(0.02, floor * 1.01 + 1e-6);
     if (level > Math.max(0.008, floor * 3)) round.lastVoice = performance.now();
     worker.postMessage({ type: "audio", pcm: data }, [data.buffer]);
@@ -74,10 +77,17 @@ function shuffle(list) {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 }
+// Prazan tekst znači da još slušamo.
+function showSaid(text, live = true) {
+  $("said").textContent = text ? `„${text.replace(/[.,\s]+$/, "")}”` : "Slušam…";
+  $("said").className = text ? "" : "waiting";
+  $("heard").classList.toggle("live", live);
+  $("heard").hidden = !text && !live;
+}
 function startRound() {
-  $("status").textContent = ""; $("intro").hidden = $("note").hidden = true; $("start").hidden = true; $("game").hidden = false; $("typed").hidden = false;
+  $("status").textContent = ""; $("intro").hidden = $("note").hidden = $("end").hidden = true; $("start").hidden = true; $("game").hidden = false; $("typed").hidden = false;
   $("progress").textContent = `Pitanje ${index + 1} od ${questions.length} · Tačno: ${score}`;
-  $("question").textContent = questions[index].question; $("heard").textContent = "Slušam…";
+  $("question").textContent = questions[index].question; showSaid("");
   $("result").textContent = ""; $("answer").value = "";
   round = { ends: performance.now() + SECONDS * 1000, committed: [], heard: "", outcome: null, closing: false, answerStart: 0, lastChange: 0, lastVoice: 0 };
   worker.postMessage({ type: "start" });
@@ -119,8 +129,8 @@ function onAsr(m) {
     }
     judge(round.heard);
   }
-  // Na tišinu model pri zatvaranju zna izmisliti „Hvala.”, pa se kasni tekst prikazuje samo ako je pogodak.
-  if (round.heard && (!late || round.outcome === "ok")) $("heard").textContent = `Čujem: ${round.heard}`;
+  // Na tišinu model zna izmisliti „Hvala.”, pa se to ne prikazuje, a kasni tekst samo ako je pogodak.
+  if (isAnswer(round.heard) && (!late || round.outcome === "ok")) showSaid(round.heard);
 }
 function judge(heard) {
   if (round.outcome) return;
@@ -130,12 +140,18 @@ function judge(heard) {
 }
 function finish() {
   const ok = round.outcome === "ok";
-  const title = ok ? "Tačno!" : round.outcome === "skip" ? "Dalje." : round.outcome === "wrong" || round.answerStart ? "Netačno." : "Vrijeme je isteklo.";
+  const kind = ok || round.outcome === "skip" ? round.outcome : round.outcome === "wrong" || round.answerStart ? "wrong" : "timeout";
+  const title = { ok: "🎉 Tačno!", skip: "⏭️ Dalje", wrong: "❌ Netačno", timeout: "⏰ Vrijeme je isteklo" }[kind];
+  showSaid(round.typed || (round.answerStart || ok ? round.heard : ""), false);
   round = null;
   if (ok) score++;
   $("progress").textContent = `Pitanje ${index + 1} od ${questions.length} · Tačno: ${score}`;
-  $("result").className = ok ? "ok" : "no";
-  $("result").textContent = `${title} Odgovor: ${questions[index].answer}`;
+  const outcome = document.createElement("strong"), answer = document.createElement("span");
+  outcome.className = kind; outcome.textContent = title;
+  const bold = document.createElement("b");
+  bold.textContent = questions[index].answer;
+  answer.append("Tačan odgovor: ", bold);
+  $("result").replaceChildren(outcome, answer);
   $("typed").hidden = true;
   index++;
   setTimeout(index < questions.length ? startRound : endGame, NEXT_MS);
@@ -143,7 +159,11 @@ function finish() {
 function endGame() {
   closeMic();
   $("game").hidden = true;
-  $("status").textContent = `Kraj! Tačnih odgovora: ${score} od ${questions.length}.`;
+  const { title, text } = verdict(score);
+  $("score").textContent = `${score} od ${questions.length}`;
+  $("verdict").textContent = title; $("comment").textContent = text;
+  $("plate").innerHTML = portion(score);
+  $("end").hidden = false;
   $("start").textContent = "Igraj ponovo"; $("start").hidden = false; $("start").disabled = false;
 }
 function fail(e) {
@@ -157,15 +177,17 @@ $("typed").onsubmit = e => {
   e.preventDefault();
   const text = $("answer").value.trim();
   if (!text || !round || round.closing) return;
+  round.typed = text;
   close(matches(text, accepted(questions[index])) ? "ok" : isSkip(text) ? "skip" : "wrong");
 };
+$("skip").onclick = () => { if (round && !round.closing) close("skip"); };
 $("start").onclick = async () => {
   $("start").disabled = true;
   try {
     await openMic();
     if (!worker) await loadAsr();
     index = score = 0;
-    questions = shuffle(QUESTIONS);
+    questions = shuffle(QUESTIONS).slice(0, PER_GAME);
     startRound();
   } catch (e) { fail(e); }
 };
