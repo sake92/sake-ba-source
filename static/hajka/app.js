@@ -85,7 +85,7 @@ function showSaid(text, live = true) {
   $("heard").hidden = !text && !live;
 }
 function startRound() {
-  $("status").textContent = ""; $("intro").hidden = $("note").hidden = $("end").hidden = true; $("start").hidden = true; $("game").hidden = false; $("skip").hidden = false;
+  $("status").textContent = ""; $("intro").hidden = $("note").hidden = $("end").hidden = $("home").hidden = true; $("start").hidden = true; $("game").hidden = false; $("actions").hidden = false;
   $("progress").textContent = `Pitanje ${index + 1} od ${questions.length} · Tačno: ${score}`;
   $("question").textContent = questions[index].question; showSaid("");
   $("result").textContent = "";
@@ -140,12 +140,13 @@ function judge(heard) {
   if (round.closing) round.outcome = outcome; else close(outcome);
 }
 function finish() {
-  const ok = round.outcome === "ok";
+  const ok = round.outcome === "ok", quit = round.quit;
   const kind = ok || round.outcome === "skip" ? round.outcome : round.answerStart ? "wrong" : "timeout";
   const title = { ok: "🎉 Tačno!", skip: "⏭️ Dalje", wrong: "❌ Netačno", timeout: "⏰ Vrijeme je isteklo" }[kind];
   showSaid(round.answerStart || ok ? round.heard : "", false);
   round = null;
   if (ok) score++;
+  if (quit) return endGame();
   $("progress").textContent = `Pitanje ${index + 1} od ${questions.length} · Tačno: ${score}`;
   const outcome = document.createElement("strong"), answer = document.createElement("span");
   outcome.className = kind; outcome.textContent = title;
@@ -153,7 +154,7 @@ function finish() {
   bold.textContent = questions[index].answer;
   answer.append("Tačan odgovor: ", bold);
   $("result").replaceChildren(outcome, answer);
-  $("skip").hidden = true;
+  $("actions").hidden = true;
   index++;
   setTimeout(index < questions.length ? startRound : endGame, NEXT_MS);
 }
@@ -164,7 +165,7 @@ function endGame() {
   $("score").textContent = `${score} od ${questions.length}`;
   $("verdict").textContent = title; $("comment").textContent = text;
   $("plate").innerHTML = portion(score);
-  $("end").hidden = false;
+  $("end").hidden = $("home").hidden = false;
   $("start").textContent = "Igraj ponovo"; $("start").hidden = false; $("start").disabled = false;
 }
 function fail(e) {
@@ -175,6 +176,8 @@ function fail(e) {
 }
 
 $("skip").onclick = () => { if (round && !round.closing) close("skip"); };
+$("home").onclick = () => location.reload();
+$("quit").onclick = () => { if (round) { round.quit = true; if (!round.closing) close(null); } };
 $("start").onclick = async () => {
   $("start").disabled = true;
   try {

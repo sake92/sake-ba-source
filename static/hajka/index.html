@@ -18,7 +18,11 @@
   button { font: inherit; border-radius: 8px; padding: 13px 18px; }
   button { border: 0; background: #f2a33a; color: #1b1405; font-weight: 700; cursor: pointer; }
   button:disabled { opacity: .55; cursor: default; }
-  #skip { width: 100%; border: 1px solid #587064; background: transparent; color: inherit; }
+  #home { display: block; margin-top: 10px; border: 1px solid #587064; background: transparent; color: inherit; }
+  #actions { display: flex; gap: 8px; }
+  #actions button { border: 1px solid #587064; background: transparent; color: inherit; }
+  #skip { flex: 1; }
+  #actions #quit { border-color: #d93a2b; background: #d93a2b; color: #fff; }
   :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
   #chase { display: block; width: 100%; margin: 0 0 22px; }
   .run { animation: run .5s ease-in-out infinite alternate; }
@@ -77,7 +81,7 @@
     </div>
     <h2 id="question"></h2>
     <div id="heard"><span id="mic" aria-hidden="true">👂</span><span id="said"></span></div>
-    <button id="skip">Dalje</button>
+    <div id="actions"><button id="quit">Odustani</button><button id="skip">Dalje</button></div>
     <p id="result" role="status"></p>
   </section>
   <section id="intro">
@@ -123,6 +127,7 @@
   </section>
   <p id="status" role="status"></p>
   <button id="start">Kreni</button>
+  <button id="home" hidden>Vrati na početak</button>
   <p id="note">Prvi put se skida oko 40 MB.<br>Sve je lokalno, glas ti ne napušta uređaj.</p>
 </main>
 <script>
