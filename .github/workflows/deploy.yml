@@ -22,6 +22,10 @@ jobs:
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Download Hajka speech model
         run: hajka/fetch-vendor.sh
+      - name: Set Hajka cache version
+        run: |
+          sed -i "s/\"dev\")/\"${GITHUB_SHA}\")/" static/hajka/index.html
+          grep -q "$GITHUB_SHA" static/hajka/index.html
       - name: Build
         run: |
             FLATMARK_VERSION=0.3.0
