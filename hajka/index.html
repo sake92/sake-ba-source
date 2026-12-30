@@ -25,6 +25,8 @@
   #actions #pause.on { border-color: #f2a33a; background: #f2a33a; color: #1b1405; }
   #rest { position: fixed; inset: auto 0 0; height: 8px; background: #f2a33a; transform-origin: left; animation: rest linear forwards; }
   @keyframes rest { to { transform: scaleX(0); } }
+  #actions #next { flex: 1; border-color: #f2a33a; background: #f2a33a; color: #1b1405; }
+  #countdown { margin: 10px 0 0; font-size: 16px; font-variant-numeric: tabular-nums; color: #c3d2c9; }
   #hint { min-height: 1.45em; margin: 10px 0 0; font-size: 16px; color: #c3d2c9; }
   #actions #quit { border-color: #d93a2b; background: #d93a2b; color: #fff; }
   :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
@@ -105,7 +107,8 @@
     <h2 id="question"></h2>
     <div id="heard"><span id="mic" aria-hidden="true">👂</span><span id="said"></span></div>
     <p id="result" role="status"></p>
-    <div id="actions"><button id="quit">Odustani</button><button id="pause">Pauziraj</button><button id="skip">Dalje</button></div>
+    <div id="actions"><button id="quit">Odustani</button><button id="pause">Pauziraj</button><button id="skip">Dalje</button><button id="next">Sljedeće pitanje</button></div>
+    <p id="countdown"></p>
     <p id="hint" role="status"></p>
     <div id="rest" aria-hidden="true" hidden></div>
   </section>
@@ -171,7 +174,7 @@
   // Verzija u adresi sprječava da novi HTML dobije stari JS iz cachea. CI umjesto "dev" upiše commit.
   const app = document.createElement("script");
   app.type = "module";
-  app.src = "app.js?v=" + (location.hostname === "localhost" ? Date.now() : "98cd4ae568e0499fe95d191620b8121cca2cb08a");
+  app.src = "app.js?v=" + (location.hostname === "localhost" ? Date.now() : "c7d891fa107ee5a21eac78dee8b26c83f63ea562");
   document.body.append(app);
 </script>
 </body>

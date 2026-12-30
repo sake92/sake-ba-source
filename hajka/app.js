@@ -95,6 +95,9 @@ function showActions(state) {
   $("skip").hidden = state !== "playing";
   $("rest").style.animationDuration = `${choice("gap")}s`;
   $("rest").hidden = state !== "result";  // linija krene ispočetka svaki put kad se pokaže
+  $("next").hidden = $("countdown").hidden = state !== "result";
+  $("hint").hidden = state === "result";
+  $("next").textContent = more ? "Sljedeće pitanje" : "Vidi rezultat";
   $("quit").hidden = state === "result";
   $("pause").hidden = !more;  // poslije zadnjeg pitanja nema šta pauzirati
   $("pause").disabled = false;
@@ -102,8 +105,26 @@ function showActions(state) {
   $("pause").classList.toggle("on", pauseAsked);
   $("hint").textContent = state === "paused" ? "☕ Pauza. Odmori malko." : pauseAsked && more ? "Pauza dolazi poslije ovog pitanja." : "";
 }
+function startRest() {
+  const seconds = choice("gap"), started = performance.now();
+  const what = index < questions.length ? "Sljedeće pitanje" : "Rezultat";
+  const update = () => {
+    const left = Math.ceil(seconds - (performance.now() - started) / 1000);
+    if (left <= 0) return endRest();
+    $("countdown").textContent = `${what} za ${left} s`;
+  };
+  showActions("result");
+  update();
+  restTimer = setInterval(update, 100);
+  // Dupli klik na „Dalje” ne smije pogoditi i ovo dugme.
+  $("next").onclick = () => { if (performance.now() - started > 400) endRest(); };
+}
+function endRest() {
+  clearInterval(restTimer);
+  if (index < questions.length) startRound(); else endGame();
+}
 function pauseNow() {
-  clearTimeout(restTimer);
+  clearInterval(restTimer);
   paused = pauseAsked = true;
   mic.stream.getTracks().forEach(t => t.enabled = false);
   showActions("paused");
@@ -191,10 +212,7 @@ function finish() {
   answer.append("Tačan odgovor: ", bold);
   $("result").replaceChildren(outcome, answer);
   index++;
-  const more = index < questions.length;
-  if (pauseAsked && more) return pauseNow();
-  showActions("result");
-  restTimer = setTimeout(more ? startRound : endGame, choice("gap") * 1000);
+  if (pauseAsked && index < questions.length) pauseNow(); else startRest();
 }
 function endGame() {
   closeMic();
