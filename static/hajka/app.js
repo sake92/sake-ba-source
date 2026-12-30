@@ -85,10 +85,10 @@ function showSaid(text, live = true) {
   $("heard").hidden = !text && !live;
 }
 function startRound() {
-  $("status").textContent = ""; $("intro").hidden = $("note").hidden = $("end").hidden = true; $("start").hidden = true; $("game").hidden = false; $("typed").hidden = false;
+  $("status").textContent = ""; $("intro").hidden = $("note").hidden = $("end").hidden = true; $("start").hidden = true; $("game").hidden = false; $("skip").hidden = false;
   $("progress").textContent = `Pitanje ${index + 1} od ${questions.length} · Tačno: ${score}`;
   $("question").textContent = questions[index].question; showSaid("");
-  $("result").textContent = ""; $("answer").value = "";
+  $("result").textContent = "";
   round = { ends: performance.now() + SECONDS * 1000, committed: [], heard: "", outcome: null, closing: false, answerStart: 0, lastChange: 0, lastVoice: 0 };
   worker.postMessage({ type: "start" });
   tick();
@@ -117,6 +117,7 @@ function onAsr(m) {
   const late = round.closing;
   let open = [];
   for (const e of m.events) {
+    if (round.outcome) break;  // odgovor je pao, kasniji tekst ga ne smije pregaziti
     if (e.type === "commit") { round.committed.push(...e.words); open = []; }
     else if (e.type === "replace") { round.committed = [...e.words]; open = []; }
     else if (e.type === "partial") open = [...e.open, ...e.tail];
@@ -140,9 +141,9 @@ function judge(heard) {
 }
 function finish() {
   const ok = round.outcome === "ok";
-  const kind = ok || round.outcome === "skip" ? round.outcome : round.outcome === "wrong" || round.answerStart ? "wrong" : "timeout";
+  const kind = ok || round.outcome === "skip" ? round.outcome : round.answerStart ? "wrong" : "timeout";
   const title = { ok: "🎉 Tačno!", skip: "⏭️ Dalje", wrong: "❌ Netačno", timeout: "⏰ Vrijeme je isteklo" }[kind];
-  showSaid(round.typed || (round.answerStart || ok ? round.heard : ""), false);
+  showSaid(round.answerStart || ok ? round.heard : "", false);
   round = null;
   if (ok) score++;
   $("progress").textContent = `Pitanje ${index + 1} od ${questions.length} · Tačno: ${score}`;
@@ -152,7 +153,7 @@ function finish() {
   bold.textContent = questions[index].answer;
   answer.append("Tačan odgovor: ", bold);
   $("result").replaceChildren(outcome, answer);
-  $("typed").hidden = true;
+  $("skip").hidden = true;
   index++;
   setTimeout(index < questions.length ? startRound : endGame, NEXT_MS);
 }
@@ -173,13 +174,6 @@ function fail(e) {
   $("start").hidden = false; $("start").disabled = false;
 }
 
-$("typed").onsubmit = e => {
-  e.preventDefault();
-  const text = $("answer").value.trim();
-  if (!text || !round || round.closing) return;
-  round.typed = text;
-  close(matches(text, accepted(questions[index])) ? "ok" : isSkip(text) ? "skip" : "wrong");
-};
 $("skip").onclick = () => { if (round && !round.closing) close("skip"); };
 $("start").onclick = async () => {
   $("start").disabled = true;
