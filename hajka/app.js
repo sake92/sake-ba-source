@@ -4,12 +4,11 @@ const { QUESTIONS, accepted, verdict } = await import("./questions.js" + VERSION
 const { portion } = await import("./portion.js" + VERSION);
 
 const PER_GAME = 10;  // toliko se nasumično izvuče iz questions.js
-const SECONDS = 10;
 const PAUSE_MS = 1000, MAX_ANSWER_MS = 4000;  // od prve riječi: kraj nakon pauze ili najdužeg trajanja
-const NEXT_MS = 1800;  // koliko stoji rezultat prije sljedećeg pitanja
 const $ = id => document.getElementById(id);
 
 let worker, mic, round = null, questions = [], index = 0, score = 0;
+let pauseAsked = false, paused = false, restTimer;
 
 // ---- prepoznavanje govora ----
 async function download(url, onBytes = () => {}) {
@@ -72,6 +71,12 @@ function closeMic() {
 }
 
 // ---- runda ----
+// Izbori s početnog ekrana ("seconds" za odgovor, "gap" između pitanja) se pamte; localStorage zna biti zabranjen.
+const choice = name => Number(document.querySelector(`input[name="${name}"]:checked`).value);
+for (const input of document.querySelectorAll(".choice input")) {
+  try { if (localStorage.getItem(`hajka.${input.name}`) === input.value) input.checked = true; } catch {}
+  input.onchange = () => { try { localStorage.setItem(`hajka.${input.name}`, input.value); } catch {} };
+}
 function shuffle(list) {
   const a = [...list];
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
@@ -84,12 +89,43 @@ function showSaid(text, live = true) {
   $("heard").classList.toggle("live", live);
   $("heard").hidden = !text && !live;
 }
+// state: "playing", "result" (prikazan rezultat pitanja) ili "paused"
+function showActions(state) {
+  const more = state === "playing" ? index < questions.length - 1 : index < questions.length;
+  $("skip").hidden = state !== "playing";
+  $("rest").style.animationDuration = `${choice("gap")}s`;
+  $("rest").hidden = state !== "result";  // linija krene ispočetka svaki put kad se pokaže
+  $("quit").hidden = state === "result";
+  $("pause").hidden = !more;  // poslije zadnjeg pitanja nema šta pauzirati
+  $("pause").disabled = false;
+  $("pause").textContent = state === "paused" ? "Nastavi" : "Pauziraj";
+  $("pause").classList.toggle("on", pauseAsked);
+  $("hint").textContent = state === "paused" ? "☕ Pauza. Odmori malko." : pauseAsked && more ? "Pauza dolazi poslije ovog pitanja." : "";
+}
+function pauseNow() {
+  clearTimeout(restTimer);
+  paused = pauseAsked = true;
+  mic.stream.getTracks().forEach(t => t.enabled = false);
+  showActions("paused");
+}
+async function resume() {
+  paused = pauseAsked = false;
+  $("pause").disabled = $("quit").disabled = true;
+  try {
+    // Telefon zna ugasiti mikrofon dok je ekran zaključan.
+    if (mic.stream.getTracks().some(t => t.readyState === "ended")) { closeMic(); await openMic(); }
+    mic.stream.getTracks().forEach(t => t.enabled = true);
+    await mic.ctx.resume();
+    startRound();
+  } catch (e) { fail(e); }
+  finally { $("quit").disabled = false; }
+}
 function startRound() {
-  $("status").textContent = ""; $("intro").hidden = $("note").hidden = $("end").hidden = $("home").hidden = true; $("start").hidden = true; $("game").hidden = false; $("actions").hidden = false;
+  $("status").textContent = ""; $("intro").hidden = $("note").hidden = $("end").hidden = $("home").hidden = true; $("start").hidden = true; $("game").hidden = false; showActions("playing");
   $("progress").textContent = `Pitanje ${index + 1} od ${questions.length} · Tačno: ${score}`;
   $("question").textContent = questions[index].question; showSaid("");
   $("result").textContent = "";
-  round = { ends: performance.now() + SECONDS * 1000, committed: [], heard: "", outcome: null, closing: false, answerStart: 0, lastChange: 0, lastVoice: 0 };
+  round = { seconds: choice("seconds"), ends: performance.now() + choice("seconds") * 1000, committed: [], heard: "", outcome: null, closing: false, answerStart: 0, lastChange: 0, lastVoice: 0 };
   worker.postMessage({ type: "start" });
   tick();
 }
@@ -100,7 +136,7 @@ function tick() {
   $("time").textContent = seconds;
   $("unit").textContent = seconds === 1 ? "sekunda" : seconds > 1 && seconds < 5 ? "sekunde" : "sekundi";
   $("clock").classList.toggle("hurry", seconds <= 3);
-  $("bar").style.strokeDashoffset = 1 - left / (SECONDS * 1000);
+  $("bar").style.strokeDashoffset = 1 - left / (round.seconds * 1000);
   const answered = round.answerStart && (now - Math.max(round.lastChange, round.lastVoice) >= PAUSE_MS || now - round.answerStart >= MAX_ANSWER_MS);
   if (left === 0 || answered) return close(null);
   requestAnimationFrame(tick);
@@ -154,9 +190,11 @@ function finish() {
   bold.textContent = questions[index].answer;
   answer.append("Tačan odgovor: ", bold);
   $("result").replaceChildren(outcome, answer);
-  $("actions").hidden = true;
   index++;
-  setTimeout(index < questions.length ? startRound : endGame, NEXT_MS);
+  const more = index < questions.length;
+  if (pauseAsked && more) return pauseNow();
+  showActions("result");
+  restTimer = setTimeout(more ? startRound : endGame, choice("gap") * 1000);
 }
 function endGame() {
   closeMic();
@@ -177,13 +215,19 @@ function fail(e) {
 
 $("skip").onclick = () => { if (round && !round.closing) close("skip"); };
 $("home").onclick = () => location.reload();
-$("quit").onclick = () => { if (round) { round.quit = true; if (!round.closing) close(null); } };
+$("pause").onclick = () => {
+  if (paused) return resume();
+  if (!round) return pauseNow();  // pitanje je već gotovo
+  pauseAsked = !pauseAsked;
+  showActions("playing");
+};
+$("quit").onclick = () => { if (paused) { paused = false; endGame(); } else if (round) { round.quit = true; if (!round.closing) close(null); } };
 $("start").onclick = async () => {
   $("start").disabled = true;
   try {
     await openMic();
     if (!worker) await loadAsr();
-    index = score = 0;
+    index = score = 0; pauseAsked = paused = false;
     questions = shuffle(QUESTIONS).slice(0, PER_GAME);
     startRound();
   } catch (e) { fail(e); }

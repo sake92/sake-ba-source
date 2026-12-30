@@ -20,8 +20,12 @@
   button:disabled { opacity: .55; cursor: default; }
   #home { display: block; margin-top: 10px; border: 1px solid #587064; background: transparent; color: inherit; }
   #actions { display: flex; gap: 8px; }
-  #actions button { border: 1px solid #587064; background: transparent; color: inherit; }
+  #actions button { padding: 13px 12px; border: 1px solid #587064; background: transparent; color: inherit; }
   #skip { flex: 1; }
+  #actions #pause.on { border-color: #f2a33a; background: #f2a33a; color: #1b1405; }
+  #rest { position: fixed; inset: auto 0 0; height: 8px; background: #f2a33a; transform-origin: left; animation: rest linear forwards; }
+  @keyframes rest { to { transform: scaleX(0); } }
+  #hint { min-height: 1.45em; margin: 10px 0 0; font-size: 16px; color: #c3d2c9; }
   #actions #quit { border-color: #d93a2b; background: #d93a2b; color: #fff; }
   :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
   #chase { display: block; width: 100%; margin: 0 0 22px; }
@@ -31,6 +35,13 @@
   #intro ul { list-style: none; margin: 0 0 24px; padding: 0; font-size: 21px; }
   #intro li { padding: 5px 0; }
   #intro strong { text-decoration: underline; text-decoration-color: #f2a33a; text-decoration-thickness: 3px; text-underline-offset: 5px; }
+  .choice { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+  .choice > span { flex: 1; font-size: 16px; line-height: 1.2; color: #c3d2c9; }
+  .choice input { position: absolute; opacity: 0; }
+  .choice label span { display: block; min-width: 54px; padding: 8px 6px; border: 1px solid #587064; border-radius: 8px; text-align: center; font-size: 16px; cursor: pointer; }
+  .choice :checked + span { border-color: #f2a33a; color: #f2a33a; font-weight: 700; }
+  .choice :focus-visible + span { outline: 3px solid #fff; outline-offset: 2px; }
+  #start { margin-top: 10px; }
   #note { margin: 28px 0 0; padding-top: 14px; border-top: 1px solid #2b4036; font-size: 15px; color: #a9bbb0; }
   #top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
   #progress { margin: 0; }
@@ -55,6 +66,8 @@
   .live #mic { background: #f2a33a; box-shadow: 0 0 0 calc(var(--level, 0) * 14px) rgb(242 163 58 / .35); transition: box-shadow .1s; }
   #said { min-width: 0; overflow-wrap: anywhere; font-size: 24px; font-weight: 700; line-height: 1.25; }
   #said.waiting { font-size: 18px; font-weight: 400; color: #c3d2c9; }
+  #result { margin: 0 0 20px; }
+  #result:empty { display: none; }
   #result > * { display: block; }
   #result strong { margin-bottom: 4px; font-size: 32px; line-height: 1.2; color: #f2a33a; }
   #result .ok { color: #5fdc83; } #result .wrong { color: #ff5a4a; }
@@ -62,6 +75,16 @@
   #result b { font-size: 30px; }
   #status, #progress { color: #c3d2c9; }
   #status:empty { display: none; }
+  @media (max-width: 480px) {
+    body { padding: 14px 20px; }
+    h1 { font-size: 34px; margin-bottom: 12px; }
+    #chase { margin-bottom: 12px; }
+    #intro ul { margin-bottom: 14px; font-size: 19px; }
+    #note { margin-top: 18px; padding-top: 10px; }
+    h2 { font-size: 24px; margin-bottom: 16px; }
+    #heard { min-height: 58px; margin-bottom: 16px; padding-block: 8px; }
+    #result { margin-bottom: 16px; }
+  }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -81,8 +104,10 @@
     </div>
     <h2 id="question"></h2>
     <div id="heard"><span id="mic" aria-hidden="true">👂</span><span id="said"></span></div>
-    <div id="actions"><button id="quit">Odustani</button><button id="skip">Dalje</button></div>
     <p id="result" role="status"></p>
+    <div id="actions"><button id="quit">Odustani</button><button id="pause">Pauziraj</button><button id="skip">Dalje</button></div>
+    <p id="hint" role="status"></p>
+    <div id="rest" aria-hidden="true" hidden></div>
   </section>
   <section id="intro">
     <svg id="chase" viewBox="0 0 560 250" role="img" aria-label="Vuk bježi kroz noć, lovac ga juri s fenjerom">
@@ -114,10 +139,22 @@
       </g>
     </svg>
     <ul>
-      <li>10 pitanja, imaš 10 sekundi za svako da odgovoriš.</li>
+      <li>Kviz sa 10 pitanja.</li>
       <li>Odgovaraš <strong>glasom</strong>.</li>
       <li>Kad ne znaš, reci „<strong>dalje</strong>”.</li>
     </ul>
+    <div class="choice" role="radiogroup" aria-labelledby="seconds-label">
+      <span id="seconds-label">Vrijeme po pitanju</span>
+      <label><input type="radio" name="seconds" value="5"><span>5 s</span></label>
+      <label><input type="radio" name="seconds" value="10" checked><span>10 s</span></label>
+      <label><input type="radio" name="seconds" value="15"><span>15 s</span></label>
+    </div>
+    <div class="choice" role="radiogroup" aria-labelledby="gap-label">
+      <span id="gap-label">Odmor između pitanja</span>
+      <label><input type="radio" name="gap" value="3"><span>3 s</span></label>
+      <label><input type="radio" name="gap" value="5" checked><span>5 s</span></label>
+      <label><input type="radio" name="gap" value="10"><span>10 s</span></label>
+    </div>
   </section>
   <section id="end" role="status" hidden>
     <p id="score"></p>
@@ -134,7 +171,7 @@
   // Verzija u adresi sprječava da novi HTML dobije stari JS iz cachea. CI umjesto "dev" upiše commit.
   const app = document.createElement("script");
   app.type = "module";
-  app.src = "app.js?v=" + (location.hostname === "localhost" ? Date.now() : "a6f05b5ec70cfd4a4b5ed6290ef17e56999e4776");
+  app.src = "app.js?v=" + (location.hostname === "localhost" ? Date.now() : "98cd4ae568e0499fe95d191620b8121cca2cb08a");
   document.body.append(app);
 </script>
 </body>
