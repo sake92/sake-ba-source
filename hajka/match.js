@@ -18,8 +18,9 @@ export function matches(heard, accepted) {
   const words = normalize(heard).split(" ").filter(Boolean);
   return accepted.some(answer => {
     const parts = normalize(answer).split(" "), target = parts.join("");
-    const allowed = /\d/.test(target) ? 0 : Math.floor(target.length / 5);
-    for (let size = 1; size <= parts.length + 1; size++)
+    const numberWords = /deset|naest/.test(target);  // "osamdeset devete" nije "osamdeset četvrte"
+    const allowed = /\d/.test(target) ? 0 : numberWords ? 1 : Math.floor(target.length / 5);
+    for (let size = 1; size <= parts.length + 2; size++)
       for (let i = 0; i + size <= words.length; i++)
         if (distance(words.slice(i, i + size).join(""), target) <= allowed) return true;
     return false;

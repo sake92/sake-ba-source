@@ -1,9 +1,8 @@
 const VERSION = new URL(import.meta.url).search;  // ?v=... iz index.html, da svi fajlovi budu iz iste objave
 const { matches, isSkip, isAnswer, normalize } = await import("./match.js" + VERSION);
-const { QUESTIONS, accepted, verdict } = await import("./questions.js" + VERSION);
+const { CATEGORIES, pickQuestions, accepted, verdict } = await import("./questions.js" + VERSION);
 const { portion } = await import("./portion.js" + VERSION);
 
-const PER_GAME = 10;  // toliko se nasumično izvuče iz questions.js
 const PAUSE_MS = 1000, MAX_ANSWER_MS = 4000;  // od prve riječi: kraj nakon pauze ili najdužeg trajanja
 const $ = id => document.getElementById(id);
 
@@ -73,14 +72,13 @@ function closeMic() {
 // ---- runda ----
 // Izbori s početnog ekrana ("seconds" za odgovor, "gap" između pitanja) se pamte; localStorage zna biti zabranjen.
 const choice = name => Number(document.querySelector(`input[name="${name}"]:checked`).value);
+for (const name of Object.keys(CATEGORIES)) $("topic").add(new Option(name));
+try { $("topic").value = localStorage.getItem("hajka.topic") ?? ""; } catch {}
+if ($("topic").selectedIndex < 0) $("topic").value = "";  // zapamćena kategorija više ne postoji
+$("topic").onchange = () => { try { localStorage.setItem("hajka.topic", $("topic").value); } catch {} };
 for (const input of document.querySelectorAll(".choice input")) {
   try { if (localStorage.getItem(`hajka.${input.name}`) === input.value) input.checked = true; } catch {}
   input.onchange = () => { try { localStorage.setItem(`hajka.${input.name}`, input.value); } catch {} };
-}
-function shuffle(list) {
-  const a = [...list];
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-  return a;
 }
 // Prazan tekst znači da još slušamo.
 function showSaid(text, live = true) {
@@ -144,6 +142,7 @@ async function resume() {
 function startRound() {
   $("status").textContent = ""; $("intro").hidden = $("note").hidden = $("end").hidden = $("home").hidden = true; $("start").hidden = true; $("game").hidden = false; showActions("playing");
   $("progress").textContent = `Pitanje ${index + 1} od ${questions.length} · Tačno: ${score}`;
+  $("category").textContent = questions[index].category;
   $("question").textContent = questions[index].question; showSaid("");
   $("result").textContent = "";
   round = { seconds: choice("seconds"), ends: performance.now() + choice("seconds") * 1000, committed: [], heard: "", outcome: null, closing: false, answerStart: 0, lastChange: 0, lastVoice: 0 };
@@ -246,7 +245,7 @@ $("start").onclick = async () => {
     await openMic();
     if (!worker) await loadAsr();
     index = score = 0; pauseAsked = paused = false;
-    questions = shuffle(QUESTIONS).slice(0, PER_GAME);
+    questions = pickQuestions($("topic").value);
     startRound();
   } catch (e) { fail(e); }
 };
