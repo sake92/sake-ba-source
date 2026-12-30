@@ -23,6 +23,8 @@
   #actions button { padding: 13px 12px; border: 1px solid #587064; background: transparent; color: inherit; }
   #skip { flex: 1; }
   #actions #pause.on { border-color: #f2a33a; background: #f2a33a; color: #1b1405; }
+  #rest { position: fixed; inset: auto 0 0; height: 8px; background: #f2a33a; transform-origin: left; animation: rest linear forwards; }
+  @keyframes rest { to { transform: scaleX(0); } }
   #hint { min-height: 1.45em; margin: 10px 0 0; font-size: 16px; color: #c3d2c9; }
   #actions #quit { border-color: #d93a2b; background: #d93a2b; color: #fff; }
   :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
@@ -105,6 +107,7 @@
     <p id="result" role="status"></p>
     <div id="actions"><button id="quit">Odustani</button><button id="pause">Pauziraj</button><button id="skip">Dalje</button></div>
     <p id="hint" role="status"></p>
+    <div id="rest" aria-hidden="true" hidden></div>
   </section>
   <section id="intro">
     <svg id="chase" viewBox="0 0 560 250" role="img" aria-label="Vuk bježi kroz noć, lovac ga juri s fenjerom">

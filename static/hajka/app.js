@@ -8,7 +8,7 @@ const PAUSE_MS = 1000, MAX_ANSWER_MS = 4000;  // od prve riječi: kraj nakon pau
 const $ = id => document.getElementById(id);
 
 let worker, mic, round = null, questions = [], index = 0, score = 0;
-let pauseAsked = false, paused = false;
+let pauseAsked = false, paused = false, restTimer;
 
 // ---- prepoznavanje govora ----
 async function download(url, onBytes = () => {}) {
@@ -93,6 +93,8 @@ function showSaid(text, live = true) {
 function showActions(state) {
   const more = state === "playing" ? index < questions.length - 1 : index < questions.length;
   $("skip").hidden = state !== "playing";
+  $("rest").style.animationDuration = `${choice("gap")}s`;
+  $("rest").hidden = state !== "result";  // linija krene ispočetka svaki put kad se pokaže
   $("quit").hidden = state === "result";
   $("pause").hidden = !more;  // poslije zadnjeg pitanja nema šta pauzirati
   $("pause").disabled = false;
@@ -100,10 +102,9 @@ function showActions(state) {
   $("pause").classList.toggle("on", pauseAsked);
   $("hint").textContent = state === "paused" ? "☕ Pauza. Odmori malko." : pauseAsked && more ? "Pauza dolazi poslije ovog pitanja." : "";
 }
-function next() {
-  if (index >= questions.length) return endGame();
-  if (!pauseAsked) return startRound();
-  paused = true;
+function pauseNow() {
+  clearTimeout(restTimer);
+  paused = pauseAsked = true;
   mic.stream.getTracks().forEach(t => t.enabled = false);
   showActions("paused");
 }
@@ -190,8 +191,10 @@ function finish() {
   answer.append("Tačan odgovor: ", bold);
   $("result").replaceChildren(outcome, answer);
   index++;
+  const more = index < questions.length;
+  if (pauseAsked && more) return pauseNow();
   showActions("result");
-  setTimeout(next, choice("gap") * 1000);
+  restTimer = setTimeout(more ? startRound : endGame, choice("gap") * 1000);
 }
 function endGame() {
   closeMic();
@@ -213,9 +216,10 @@ function fail(e) {
 $("skip").onclick = () => { if (round && !round.closing) close("skip"); };
 $("home").onclick = () => location.reload();
 $("pause").onclick = () => {
-  if (paused) { resume(); return; }
+  if (paused) return resume();
+  if (!round) return pauseNow();  // pitanje je već gotovo
   pauseAsked = !pauseAsked;
-  showActions(round && !round.closing ? "playing" : "result");
+  showActions("playing");
 };
 $("quit").onclick = () => { if (paused) { paused = false; endGame(); } else if (round) { round.quit = true; if (!round.closing) close(null); } };
 $("start").onclick = async () => {
