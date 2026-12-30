@@ -1,3 +1,6 @@
 
 .flatmark-cache
 _site/
+_preview/
+
+static/hajka/vendor/

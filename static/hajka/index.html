@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<script>
+  // Bez kose crte na kraju (/hajka) relativne putanje bi gađale root sajta.
+  if (!/\/$|\.html$/.test(location.pathname)) location.replace(location.pathname + "/" + location.search + location.hash);
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hajka</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 20px;
+         background: #14201b; color: #f3efe4; font: 18px/1.45 system-ui, sans-serif; }
+  main { width: min(560px, 100%); }
+  h1 { font-size: 44px; line-height: 1; margin: 0 0 24px; }
+  h2 { font-size: 27px; line-height: 1.25; margin: 0 0 24px; }
+  button, input { font: inherit; border-radius: 8px; padding: 13px 18px; }
+  button { border: 0; background: #f2a33a; color: #1b1405; font-weight: 700; cursor: pointer; }
+  button:disabled { opacity: .55; cursor: default; }
+  input { flex: 1; min-width: 0; border: 1px solid #587064; background: #1d2d26; color: inherit; }
+  form { display: flex; gap: 8px; }
+  :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  #time { font-size: 60px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+  #track { height: 8px; margin: 12px 0 28px; border-radius: 4px; background: #2b4036; overflow: hidden; }
+  #bar { height: 100%; background: #f2a33a; transform-origin: left; }
+  #heard { min-height: 3em; color: #c3d2c9; }
+  #result { font-size: 24px; font-weight: 700; }
+  #result.ok { color: #8fe0a4; } #result.no { color: #ff9d8a; }
+  #progress { margin: 0 0 8px; }
+  #status, #progress { color: #c3d2c9; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Hajka</h1>
+  <section id="game" hidden>
+    <p id="progress"></p>
+    <div id="time"></div>
+    <div id="track"><div id="bar"></div></div>
+    <h2 id="question"></h2>
+    <p id="heard"></p>
+    <form id="typed"><input id="answer" autocomplete="off" aria-label="Upiši odgovor" placeholder="ili upiši odgovor"><button>Odgovori</button></form>
+    <p id="result" role="status"></p>
+  </section>
+  <p id="status" role="status">Deset pitanja o Bosni, po 10 sekundi. Odgovaraš glasom. Kad ne znaš, reci „dalje”. Prvi put se skida oko 39 MB. Zvuk ostaje na tvom uređaju.</p>
+  <button id="start">Kreni</button>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

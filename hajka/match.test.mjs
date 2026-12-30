@@ -1,0 +1,27 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { matches, isSkip, isAnswer } from "../static/hajka/match.js";
+const A = ["Ivo Andrić", "Andrić"];
+test("prihvata varijante", () => {
+  for (const s of ["Ivo Andrić.", "andric", "Mislim da je Andrić", "Ivo Andrič", "Ivo Andrića", "i vo andrić"]) assert.ok(matches(s, A), s);
+});
+test("odbija pogrešno", () => {
+  for (const s of ["", "Ivo", "Meša Selimović", "Andrej", "Andrija", "Branko Ćopić"]) assert.ok(!matches(s, A), s);
+});
+test("brojevi su tačni", () => { assert.ok(matches("godine 1984", ["1984"])); assert.ok(!matches("1985", ["1984"])); });
+test("poštapalice nisu odgovor", () => {
+  for (const s of ["", "Hmm...", "Mmm, ovaj", "Hvala."]) assert.ok(!isAnswer(s), s);
+  for (const s of ["Meša", "Ovaj, Andrić", "1984"]) assert.ok(isAnswer(s), s);
+});
+test("dalje", () => { assert.ok(isSkip("Dalje!")); assert.ok(!isSkip("daljina")); });
+
+import { QUESTIONS, accepted } from "../static/hajka/questions.js";
+test("svako pitanje priznaje samo svoj odgovor", () => {
+  for (const q of QUESTIONS) for (const other of QUESTIONS)
+    assert.equal(matches(other.answer, accepted(q)), q === other, `${q.answer} / ${other.answer}`);
+});
+test("godina olimpijade", () => {
+  const year = accepted(QUESTIONS.find(q => q.answer === "1984."));
+  for (const s of ["1984. godine", "hiljadu devetsto osamdeset četvrte", "Osamdeset četvrta", "84."]) assert.ok(matches(s, year), s);
+  for (const s of ["1988.", "osamdeset treće", "osamdeset pete", "osamdeset šeste", "osamdeset osme", "osamdeset"]) assert.ok(!matches(s, year), s);
+});

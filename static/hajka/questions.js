@@ -1,0 +1,15 @@
+// question: pitanje, answer: odgovor koji se prikazuje, also: šta se još priznaje (npr. samo prezime).
+// Kvačice, velika slova i sitne greške se tolerišu, a brojevi moraju biti tačni.
+export const QUESTIONS = [
+  { question: "Koji je glavni grad Bosne i Hercegovine?", answer: "Sarajevo" },
+  { question: "Preko koje rijeke prelazi Stari most u Mostaru?", answer: "Neretva" },
+  { question: "Koje jelo od mljevenog mesa se služi u somunu s lukom?", answer: "Ćevapi", also: ["Ćevape", "Ćevapčići"] },
+  { question: "Ko je napisao roman „Na Drini ćuprija”?", answer: "Ivo Andrić", also: ["Andrić"] },
+  { question: "Koje godine su održane Zimske olimpijske igre u Sarajevu?", answer: "1984.", also: ["84", "osamdeset četvrte", "osamdeset četiri"] },
+  { question: "Ko je najbolji strijelac fudbalske reprezentacije BiH?", answer: "Edin Džeko", also: ["Džeko"] },
+  { question: "U kojem gradu se Pliva vodopadom ulijeva u Vrbas?", answer: "Jajce" },
+  { question: "Ko je režirao film „Ničija zemlja”, dobitnik Oscara?", answer: "Danis Tanović", also: ["Tanović"] },
+  { question: "Koji pjevač je predstavljao BiH na Eurosongu 2011. s pjesmom „Love in Rewind”?", answer: "Dino Merlin", also: ["Merlin"] },
+  { question: "Koji je najviši vrh Bosne i Hercegovine?", answer: "Maglić" },
+];
+export const accepted = q => [q.answer, ...(q.also ?? [])];

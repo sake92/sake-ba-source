@@ -1,0 +1,161 @@
+import { matches, isSkip, isAnswer, normalize } from "./match.js";
+import { QUESTIONS, accepted } from "./questions.js";
+
+const SECONDS = 10;
+const PAUSE_MS = 1000, MAX_ANSWER_MS = 4000;  // od prve riječi: kraj nakon pauze ili najdužeg trajanja
+const NEXT_MS = 1800;  // koliko stoji rezultat prije sljedećeg pitanja
+const $ = id => document.getElementById(id);
+
+let worker, mic, round = null, index = 0, score = 0;
+
+// ---- prepoznavanje govora ----
+async function download(url, onBytes = () => {}) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`${url}: ${r.status}`);
+  const parts = [], reader = r.body.getReader();
+  for (let got = 0; ;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    parts.push(value); got += value.length; onBytes(got);
+  }
+  const blob = new Blob(parts), head = new Uint8Array(await blob.slice(0, 2).arrayBuffer());
+  const gz = head[0] === 0x1f && head[1] === 0x8b;  // neki serveri ga sami raspakuju
+  return gz ? new Response(blob.stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer() : blob.arrayBuffer();
+}
+async function loadWasm() {
+  const relaxed = await download("vendor/tinyasr-relaxed.wasm").catch(() => null);
+  return relaxed && WebAssembly.validate(relaxed) ? relaxed : download("vendor/tinyasr.wasm");
+}
+async function loadAsr() {
+  const [wasm, vad, model] = await Promise.all([
+    loadWasm(),
+    download("vendor/silero_vad.onnx.gz"),
+    download("vendor/bg-sr-hr-bs-sl-mk.tzf.gz", n => $("status").textContent = `Skidam model… ${(n / 1e6).toFixed(0)} / 37 MB`),
+  ]);
+  $("status").textContent = "Pripremam model…";
+  const w = new Worker("asr-worker.js");
+  await new Promise((resolve, reject) => {
+    w.onmessage = ({ data }) => data.type === "ready" ? resolve() : reject(new Error(data.text));
+    w.onerror = e => reject(new Error(e.message));
+    w.postMessage({ type: "init", wasm, vad, model }, [wasm, vad, model]);
+  });
+  w.onmessage = ({ data }) => onAsr(data);
+  w.onerror = e => onAsr({ type: "error", text: e.message });
+  worker = w;
+}
+async function openMic() {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  const ctx = new AudioContext();
+  mic = { stream, ctx };
+  await ctx.audioWorklet.addModule("mic-worklet.js");
+  const node = new AudioWorkletNode(ctx, "mic");
+  let floor = 0.01;
+  node.port.onmessage = ({ data }) => {
+    if (!round || round.closing) return;
+    // Pauza se mjeri po zvuku jer tekst kasni za glasom. Prag prati pozadinsku buku.
+    const level = Math.sqrt(data.reduce((sum, v) => sum + v * v, 0) / data.length);
+    floor = level < floor ? level : Math.min(0.02, floor * 1.01 + 1e-6);
+    if (level > Math.max(0.008, floor * 3)) round.lastVoice = performance.now();
+    worker.postMessage({ type: "audio", pcm: data }, [data.buffer]);
+  };
+  ctx.createMediaStreamSource(stream).connect(node);
+  await ctx.resume();
+}
+function closeMic() {
+  mic?.stream.getTracks().forEach(t => t.stop());
+  mic?.ctx.close();
+  mic = null;
+}
+
+// ---- runda ----
+function startRound() {
+  $("status").textContent = ""; $("start").hidden = true; $("game").hidden = false; $("typed").hidden = false;
+  $("progress").textContent = `Pitanje ${index + 1} od ${QUESTIONS.length} · Tačno: ${score}`;
+  $("question").textContent = QUESTIONS[index].question; $("heard").textContent = "Slušam…";
+  $("result").textContent = ""; $("answer").value = "";
+  round = { ends: performance.now() + SECONDS * 1000, committed: [], heard: "", outcome: null, closing: false, answerStart: 0, lastChange: 0, lastVoice: 0 };
+  worker.postMessage({ type: "start" });
+  tick();
+}
+function tick() {
+  if (!round || round.closing) return;
+  const now = performance.now(), left = Math.max(0, round.ends - now);
+  $("time").textContent = Math.ceil(left / 1000);
+  $("bar").style.transform = `scaleX(${left / (SECONDS * 1000)})`;
+  const answered = round.answerStart && (now - Math.max(round.lastChange, round.lastVoice) >= PAUSE_MS || now - round.answerStart >= MAX_ANSWER_MS);
+  if (left === 0 || answered) return close(null);
+  requestAnimationFrame(tick);
+}
+// Prvo se sesija zatvori: ono što je izgovoreno prije isteka još može stići kao zadnji događaj.
+function close(outcome) {
+  round.outcome = outcome; round.closing = true;
+  worker.postMessage({ type: "stop" });
+}
+function onAsr(m) {
+  if (!round) return;
+  if (m.type === "error") { round = null; fail(new Error(m.text)); return; }
+  if (m.type === "stopped") { finish(); return; }
+  const late = round.closing;
+  let open = [];
+  for (const e of m.events) {
+    if (e.type === "commit") { round.committed.push(...e.words); open = []; }
+    else if (e.type === "replace") { round.committed = [...e.words]; open = []; }
+    else if (e.type === "partial") open = [...e.open, ...e.tail];
+    else continue;
+    const before = normalize(round.heard);
+    round.heard = [...round.committed, ...open].map(w => w.text).join(" ");
+    if (!late && isAnswer(round.heard) && normalize(round.heard) !== before) {
+      round.lastChange = performance.now();
+      round.answerStart ||= round.lastChange;
+    }
+    judge(round.heard);
+  }
+  // Na tišinu model pri zatvaranju zna izmisliti „Hvala.”, pa se kasni tekst prikazuje samo ako je pogodak.
+  if (round.heard && (!late || round.outcome === "ok")) $("heard").textContent = `Čujem: ${round.heard}`;
+}
+function judge(heard) {
+  if (round.outcome) return;
+  const outcome = matches(heard, accepted(QUESTIONS[index])) ? "ok" : isSkip(heard) ? "skip" : null;
+  if (!outcome) return;
+  if (round.closing) round.outcome = outcome; else close(outcome);
+}
+function finish() {
+  const ok = round.outcome === "ok";
+  const title = ok ? "Tačno!" : round.outcome === "skip" ? "Dalje." : round.outcome === "wrong" || round.answerStart ? "Netačno." : "Vrijeme je isteklo.";
+  round = null;
+  if (ok) score++;
+  $("progress").textContent = `Pitanje ${index + 1} od ${QUESTIONS.length} · Tačno: ${score}`;
+  $("result").className = ok ? "ok" : "no";
+  $("result").textContent = `${title} Odgovor: ${QUESTIONS[index].answer}`;
+  $("typed").hidden = true;
+  index++;
+  setTimeout(index < QUESTIONS.length ? startRound : endGame, NEXT_MS);
+}
+function endGame() {
+  closeMic();
+  $("game").hidden = true;
+  $("status").textContent = `Kraj! Tačnih odgovora: ${score} od ${QUESTIONS.length}.`;
+  $("start").textContent = "Igraj ponovo"; $("start").hidden = false; $("start").disabled = false;
+}
+function fail(e) {
+  closeMic();
+  $("game").hidden = true;
+  $("status").textContent = e.name === "NotAllowedError" ? "Treba mi dozvola za mikrofon. Uključi je u browseru pa probaj ponovo." : `Greška: ${e.message}`;
+  $("start").hidden = false; $("start").disabled = false;
+}
+
+$("typed").onsubmit = e => {
+  e.preventDefault();
+  const text = $("answer").value.trim();
+  if (!text || !round || round.closing) return;
+  close(matches(text, accepted(QUESTIONS[index])) ? "ok" : isSkip(text) ? "skip" : "wrong");
+};
+$("start").onclick = async () => {
+  $("start").disabled = true;
+  try {
+    await openMic();
+    if (!worker) await loadAsr();
+    index = score = 0;
+    startRound();
+  } catch (e) { fail(e); }
+};

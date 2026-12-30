@@ -20,6 +20,8 @@ jobs:
         # FlatMark downloads Chrome for Testing, outside Ubuntu's Chrome AppArmor profile.
         # https://chromium.googlesource.com/chromium/src/+/main/docs/security/apparmor-userns-restrictions.md
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Download Hajka speech model
+        run: hajka/fetch-vendor.sh
       - name: Build
         run: |
             FLATMARK_VERSION=0.3.0
