@@ -50,3 +50,16 @@ test("partija ima po jedno pitanje iz svake kategorije", () => {
     assert.ok(game.every(q => q.category === name));
   }
 });
+test("pitanja se ne ponavljaju dok ima nepostavljenih", () => {
+  const seen = [];
+  const play = category => { const game = pickQuestions(category, seen).map(q => q.question); seen.push(...game); return game; };
+  const games = Array.from({ length: 10 }, () => play());
+  assert.equal(new Set(games.flat()).size, 100);
+  for (let i = 0; i < 50; i++) {  // i kad se sve potroši, nema ponavljanja iz prethodne partije
+    const previous = new Set(seen.slice(-10));
+    assert.ok(play().every(q => !previous.has(q)));
+  }
+  const bosnia = Object.keys(CATEGORIES)[0], skipped = CATEGORIES[bosnia][10].question;
+  const others = CATEGORIES[bosnia].slice(0, 10).map(q => q.question);
+  assert.ok(pickQuestions(bosnia, others).some(q => q.question === skipped));
+});

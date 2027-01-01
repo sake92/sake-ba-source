@@ -131,9 +131,15 @@ function shuffle(list) {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 }
-export function pickQuestions(category) {
-  const from = name => shuffle(QUESTIONS.filter(q => q.category === name));
-  return category in CATEGORIES ? from(category).slice(0, 10) : shuffle(Object.keys(CATEGORIES)).map(name => from(name)[0]);
+// seen: tekstovi već postavljenih pitanja, od najstarijeg. Prvo idu nepostavljena, pa ona koja odavno nisu bila.
+export function pickQuestions(category, seen = []) {
+  const from = name => {
+    const all = QUESTIONS.filter(q => q.category === name), last = q => seen.lastIndexOf(q.question);
+    const fresh = all.filter(q => last(q) < 0), old = all.filter(q => last(q) >= 0).sort((a, b) => last(a) - last(b));
+    const half = Math.ceil(old.length / 2);  // miješa se i starija polovina, da se partije ne ponavljaju u krug
+    return [...shuffle(fresh), ...shuffle(old.slice(0, half)), ...shuffle(old.slice(half))];
+  };
+  return category in CATEGORIES ? shuffle(from(category).slice(0, 10)) : shuffle(Object.keys(CATEGORIES)).map(name => from(name)[0]);
 }
 
 // Poruka na kraju: uzima se prva čiji "from" rezultat dostiže.

@@ -1,6 +1,6 @@
 const VERSION = new URL(import.meta.url).search;  // ?v=... iz index.html, da svi fajlovi budu iz iste objave
 const { matches, isSkip, isAnswer, normalize } = await import("./match.js" + VERSION);
-const { CATEGORIES, pickQuestions, accepted, verdict } = await import("./questions.js" + VERSION);
+const { CATEGORIES, QUESTIONS, pickQuestions, accepted, verdict } = await import("./questions.js" + VERSION);
 const { portion } = await import("./portion.js" + VERSION);
 
 const PAUSE_MS = 1000, MAX_ANSWER_MS = 4000;  // od prve riječi: kraj nakon pauze ili najdužeg trajanja
@@ -80,6 +80,13 @@ for (const input of document.querySelectorAll(".choice input")) {
   try { if (localStorage.getItem(`hajka.${input.name}`) === input.value) input.checked = true; } catch {}
   input.onchange = () => { try { localStorage.setItem(`hajka.${input.name}`, input.value); } catch {} };
 }
+// Postavljena pitanja se pamte između partija, da se ne ponavljaju dok ima novih.
+let seen = [];
+try { seen = JSON.parse(localStorage.getItem("hajka.seen")) ?? []; } catch {}
+function markSeen({ question }) {
+  seen = [...seen.filter(s => s !== question), question].slice(-QUESTIONS.length);
+  try { localStorage.setItem("hajka.seen", JSON.stringify(seen)); } catch {}
+}
 // Prazan tekst znači da još slušamo.
 function showSaid(text, live = true) {
   $("said").textContent = text ? `„${text.replace(/[.,\s]+$/, "")}”` : "Slušam…";
@@ -147,6 +154,7 @@ function startRound() {
   $("result").textContent = "";
   round = { seconds: choice("seconds"), ends: performance.now() + choice("seconds") * 1000, committed: [], heard: "", outcome: null, closing: false, answerStart: 0, lastChange: 0, lastVoice: 0 };
   worker.postMessage({ type: "start" });
+  markSeen(questions[index]);
   tick();
 }
 function tick() {
@@ -245,7 +253,7 @@ $("start").onclick = async () => {
     await openMic();
     if (!worker) await loadAsr();
     index = score = 0; pauseAsked = paused = false;
-    questions = pickQuestions($("topic").value);
+    questions = pickQuestions($("topic").value, seen);
     startRound();
   } catch (e) { fail(e); }
 };
