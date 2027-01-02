@@ -26,6 +26,14 @@ jobs:
         run: |
           sed -i "s/\"dev\")/\"${GITHUB_SHA}\")/" static/hajka/index.html
           grep -q "$GITHUB_SHA" static/hajka/index.html
+      - name: Set toddler puzzles cache version
+        # Every file gets the same version, so browsers never mix old and new modules.
+        run: |
+          cd static/kids/toddler-puzzles
+          sed -i -E "s/(from \"\.\/[a-z]+\.js)\"/\1?v=${GITHUB_SHA}\"/" *.js
+          sed -i -E "s/\"(app\.js|style\.css)\"/\"\1?v=${GITHUB_SHA}\"/" index.html
+          test "$(grep -c "$GITHUB_SHA" index.html)" = 2
+          ! grep -E "from \"[^\"]*\.js\"" *.js
       - name: Build
         run: |
             FLATMARK_VERSION=0.4.0

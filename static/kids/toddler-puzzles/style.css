@@ -1,0 +1,138 @@
+:root {
+  --background: #ffd23f;
+  --ink: #2b2433;
+  --card: #fff;
+  --accent: #d7322a;
+  --soft: #fff3c4;
+  --focus: #2f6fed;
+}
+
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  overflow-x: clip;
+  background: var(--background);
+  color: var(--ink);
+  color-scheme: light;
+  font: 500 16px/1.5 Nunito, system-ui, sans-serif;
+}
+
+/* ---- osnovni elementi ---- */
+
+h1, h2 { margin: 0; font-family: "Baloo 2", Nunito, sans-serif; line-height: 1.05; }
+h1 { font-size: clamp(30px, 6vw, 46px); }
+h2 { font-size: 22px; }
+ol { margin: 6px 0 0; padding-left: 1.3em; }
+
+button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--card);
+  color: inherit;
+  font: 700 15px/1.2 Nunito, system-ui, sans-serif;
+  cursor: pointer;
+}
+button[aria-pressed=true] { background: var(--ink); color: #fff; }
+button:focus-visible, input:focus-visible { outline: 4px solid var(--focus); outline-offset: 2px; }
+
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+.label { display: block; margin: 0 0 6px; font-weight: 700; }
+.hint { margin: 6px 0 0; font-size: 14px; }
+.card { display: grid; gap: 12px; padding: 14px; border-radius: 18px; background: var(--card); }
+
+/* ---- raspored ---- */
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  max-width: 1120px;
+  margin: auto;
+  padding: 16px;
+}
+.tools { display: grid; align-content: start; gap: 18px; }
+
+/* ---- zaglavlje ---- */
+
+#intro { max-width: 60ch; margin: 4px 0 10px; }
+.look { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-top: 14px; }
+
+#mode { display: inline-flex; flex-wrap: nowrap; gap: 0; }
+#mode button:first-child { border-radius: 12px 0 0 12px; }
+#mode button:last-child { border-left: 0; border-radius: 0 12px 12px 0; }
+
+/* ---- tabla ---- */
+
+#board { align-self: start; width: 100%; max-width: 620px; margin: 0 auto; }
+#board svg { display: block; width: 100%; height: auto; }
+
+.piece { fill: transparent; outline: none; cursor: pointer; }
+.piece:hover { fill: #fff3; }
+.piece:focus-visible { stroke: var(--focus); stroke-width: 1.6; }
+.piece.selected { stroke: var(--accent); stroke-width: 1.8; }
+
+/* ---- pločice s likovima ---- */
+
+.tiles { margin: 0 -4px; padding: 4px 4px 10px; gap: 8px; overflow-x: auto; }
+.tiles button { padding: 4px 2px; border-color: transparent; background: var(--soft); color: var(--ink); font-size: 13px; }
+.tiles button[aria-pressed=true] { border-color: var(--accent); background: #fff; }
+.tiles svg { display: block; width: 52px; height: 52px; margin: auto; }
+
+#kinds { display: flex; }
+#kinds button { flex: none; width: 76px; }
+
+#picked-count { margin: -6px 0 0; }
+#characters { display: grid; grid-template-rows: auto auto; grid-auto-flow: column; grid-auto-columns: 76px; }
+#characters svg { width: 50px; height: 50px; margin: 6px auto 0; }
+#characters button { position: relative; }
+#characters button::after {  /* kvačica */
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: #fff;
+  font: 700 14px/16px system-ui;
+  text-align: center;
+}
+#characters button[aria-pressed=true]::after { content: "✓"; border-color: var(--accent); background: var(--accent); color: #fff; }
+
+/* ---- ostale kontrole ---- */
+
+#colors button { width: 44px; padding: 0; border-radius: 50%; }
+#colors button[aria-pressed=true] { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--accent); }
+
+#cuts button { width: 86px; padding: 4px 8px; font-size: 13px; }
+#cuts svg { display: block; width: 44px; height: 44px; margin: auto; }
+#cuts path { fill: var(--soft); stroke: var(--ink); stroke-width: 2.4; }
+
+#label {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font: 500 17px Nunito, system-ui, sans-serif;
+}
+
+#undo:disabled { opacity: .45; }
+#pdf { flex: 1 1 220px; min-height: 54px; border-color: var(--accent); background: var(--accent); color: #fff; font-size: 18px; }
+#pdf:disabled { opacity: .5; }
+#download-status { min-height: 1.5em; margin: 6px 0 0; font-weight: 700; }
+
+@media (min-width: 860px) {
+  main { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  header { grid-column: 1 / -1; }
+  #board { position: sticky; top: 12px; }
+  #kinds { flex-wrap: wrap; max-height: 300px; overflow: auto; }
+  #characters { grid-template-rows: none; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); grid-auto-flow: row; }
+}
