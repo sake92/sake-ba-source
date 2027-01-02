@@ -11,8 +11,8 @@
 <meta name="description" content="Alat za pravljenje dječijih puzzli za printanje. Biraš temu (tuneli, cesta, rijeka, pruga), lika i boju za svaki dio, pa preuzmeš A4 PDF u boji ili kao bojanku. Svi dijelovi imaju isti oblik i pašu na svako mjesto.">
 <link rel="icon" href="/images/favicon.png" type="image/png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700&family=Nunito:wght@500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=42728fc3781a306373d7b07a6d651d065f57fff0">
-<script type="module" src="app.js?v=42728fc3781a306373d7b07a6d651d065f57fff0"></script>
+<link rel="stylesheet" href="style.css?v=f73264b254f111924c2fbfd8dd794e78ba37e153">
+<script type="module" src="app.js?v=f73264b254f111924c2fbfd8dd794e78ba37e153"></script>
 </head>
 <body>
 <main>
@@ -81,13 +81,14 @@
     </section>
 
     <section>
-      <label class="label" for="label">Natpis na okviru, po želji</label>
+      <label class="label" for="label">Natpis na podlozi, po želji</label>
       <input id="label" maxlength="24" autocomplete="off" placeholder="npr. Eminina puzzla">
     </section>
 
     <section>
       <div class="row">
-        <button id="pdf">Preuzmi A4 PDF</button>
+        <button class="primary" id="pieces-pdf">Preuzmi dijelove (PDF)</button>
+        <button class="primary" id="base-pdf">Preuzmi podlogu (PDF)</button>
         <button id="laser">Rez za laser (SVG)</button>
       </div>
       <p id="download-status" role="status"></p>
@@ -96,10 +97,11 @@
     <section>
       <h2>Kako napraviti</h2>
       <ol>
-        <li>Printaj na 100%, bez „fit to page“.</li>
-        <li>Ako je bojanka, prvo obojite cijeli list.</li>
-        <li>Zalijepi na karton od 2–3 mm i reži po linijama za rezanje.</li>
-        <li>Okvir podlijepi na još jedan karton.</li>
+        <li>Printaj na 100%, bez „fit to page“. Dijelovi i podloga su dva fajla.</li>
+        <li>Ako je bojanka, prvo obojite oba lista.</li>
+        <li>Zalijepi na tanji karton, npr. kutiju od pahuljica. Debeli karton je težak za makaze.</li>
+        <li>Prvo ravno razreži između dijelova, pa svaki dio izreži po liniji.</li>
+        <li>Podloga se ne reže, samo slažite dijelove na nju. Može i bez nje.</li>
       </ol>
       <p>Sitni ili otkinuti dijelovi nisu za djecu mlađu od 3 godine bez nadzora.</p>
     </section>

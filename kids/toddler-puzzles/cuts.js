@@ -4,18 +4,8 @@
 /** Stranica jednog dijela. Sve mjere na tabli su u ovim jedinicama. */
 export const CELL = 50;
 
-/** Koliko okvir viri oko mreže dijelova. Gore ima više mjesta, za nebo i natpis. */
-const FRAME = { left: 23, top: 57, extraWidth: 46, extraHeight: 80, radius: 8 };
-
-/** Položaj i veličina cijele table, zajedno s okvirom. */
-export function boardBox(size) {
-  return {
-    left: -FRAME.left,
-    top: -FRAME.top,
-    width: size * CELL + FRAME.extraWidth,
-    height: size * CELL + FRAME.extraHeight,
-  };
-}
+/** Prostor koji dio zauzima, zajedno sa zupcima i valovitim ivicama. */
+export const PIECE_BOX = { start: -3, size: 65 };
 
 // Ivica ide od (0,0) do (50,0) i sastoji se od Bézierovih segmenata:
 // svaki je [kontrolna tačka, kontrolna tačka, kraj].
@@ -44,8 +34,18 @@ function roundTab() {
 export const CUT_SHAPES = {
   kvadrat: {
     name: "Kvadrat",
-    hint: "Najlakši za rezanje. Nema zupce, pa dijelove drži samo okvir.",
+    hint: "Najlakši za rezanje. Nema zupce, pa se dijelovi samo slažu jedan do drugog.",
     edge: straight([0, 0], [50, 0]),
+  },
+  talas: {
+    name: "Talas",
+    hint: "Lagan za makaze, nema uskih zubaca. Dijelovi nalegnu jedan na drugi, ali se ne zakače.",
+    edge: [
+      ...straight([0, 0], [12, 0]),
+      [[18, 0], [18, 7.5], [25, 7.5]],
+      [[32, 7.5], [32, 0], [38, 0]],
+      ...straight([38, 0], [50, 0]),
+    ],
   },
   trapez: {
     name: "Trapez",
@@ -72,47 +72,17 @@ const reversed = segments => segments
   .map(([control1, control2], i) => [control2, control1, i ? segments[i - 1][2] : [0, 0]])
   .reverse();
 
-/** Ivica jednog dijela koja počinje u (x, y), kao nastavak SVG putanje. */
-function edgePath(shape, x, y, { vertical = false, backward = false } = {}) {
+/** Obris jednog dijela. */
+export function pieceOutline(shape) {
   const { edge } = CUT_SHAPES[shape];
   const round = n => +n.toFixed(3);
-  const move = ([along, across]) => vertical
-    ? [round(x + across), round(y + along)]
-    : [round(x + along), round(y + across)];
-  return (backward ? reversed(edge) : edge)
-    .map(points => "C" + points.map(point => move(point).join()).join(" "))
+  const path = (segments, move) => segments
+    .map(points => "C" + points.map(point => move(point).map(round).join()).join(" "))
     .join("");
-}
-
-/** Zatvoren obris kvadrata od size × size dijelova. */
-function outlinePath(shape, size) {
-  const end = size * CELL;
-  const forward = Array.from({ length: size }, (_, i) => i * CELL);
-  const backward = forward.toReversed();
   return "M0,0"
-    + forward.map(x => edgePath(shape, x, 0)).join("")
-    + forward.map(y => edgePath(shape, end, y, { vertical: true })).join("")
-    + backward.map(x => edgePath(shape, x, end, { backward: true })).join("")
-    + backward.map(y => edgePath(shape, 0, y, { vertical: true, backward: true })).join("")
+    + path(edge, ([along, across]) => [along, across])                    // gore
+    + path(edge, ([along, across]) => [CELL + across, along])             // desno
+    + path(reversed(edge), ([along, across]) => [along, CELL + across])   // dolje
+    + path(reversed(edge), ([along, across]) => [across, along])          // lijevo
     + "Z";
-}
-
-export const pieceOutline = shape => outlinePath(shape, 1);
-
-export function frameOutline(size) {
-  const { left, top, width, height } = boardBox(size);
-  const r = FRAME.radius;
-  const across = width - 2 * r, down = height - 2 * r;
-  return `M${left + r},${top}h${across}a${r},${r} 0 0 1 ${r},${r}v${down}a${r},${r} 0 0 1 ${-r},${r}`
-    + `h${-across}a${r},${r} 0 0 1 ${-r},${-r}v${-down}a${r},${r} 0 0 1 ${r},${-r}Z`;
-}
-
-/** Sve linije za rezanje: okvir, obris svih dijelova i linije između njih. */
-export function cutLines(shape, size) {
-  const cells = Array.from({ length: size }, (_, i) => i * CELL);
-  const between = cells.slice(1).flatMap(at => [
-    `M0,${at}` + cells.map(x => edgePath(shape, x, at)).join(""),
-    `M${at},0` + cells.map(y => edgePath(shape, at, y, { vertical: true })).join(""),
-  ]);
-  return [frameOutline(size), outlinePath(shape, size), ...between];
 }

@@ -8,17 +8,17 @@
 //   customized: je li korisnik mijenjao početni raspored teme
 // }
 
-import { findCharacter } from "./characters.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
-import { CUT_SHAPES } from "./cuts.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
-import { CURVES, EMPTY, isCurve } from "./piece.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
-import { THEMES } from "./themes.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
+import { findCharacter } from "./characters.js?v=f73264b254f111924c2fbfd8dd794e78ba37e153";
+import { CUT_SHAPES } from "./cuts.js?v=f73264b254f111924c2fbfd8dd794e78ba37e153";
+import { CURVES, EMPTY, isCurve } from "./piece.js?v=f73264b254f111924c2fbfd8dd794e78ba37e153";
+import { THEMES } from "./themes.js?v=f73264b254f111924c2fbfd8dd794e78ba37e153";
 
-export const SIZES = [2, 3, 4];
+export const SIZES = [2, 3];
 const DEFAULT_SIZE = 3;
 const STORAGE_KEY = "toddler-puzzle";
 
 // Broj krivina po veličini i težini.
-const CURVE_COUNTS = { 2: [0, 0, 1], 3: [0, 1, 2], 4: [0, 2, 3] };
+const CURVE_COUNTS = { 2: [0, 0, 1], 3: [0, 1, 2] };
 
 export function createPuzzle(theme = "tuneli") {
   return {

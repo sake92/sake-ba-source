@@ -126,8 +126,8 @@ main {
   font: 500 17px Nunito, system-ui, sans-serif;
 }
 
-#pdf { flex: 1 1 220px; min-height: 54px; border-color: var(--accent); background: var(--accent); color: #fff; font-size: 18px; }
-#pdf:disabled { opacity: .5; }
+.primary { flex: 1 1 220px; min-height: 54px; border-color: var(--accent); background: var(--accent); color: #fff; font-size: 18px; }
+.primary:disabled { opacity: .5; }
 #download-status { min-height: 1.5em; margin: 6px 0 0; font-weight: 700; }
 
 @media (min-width: 860px) {

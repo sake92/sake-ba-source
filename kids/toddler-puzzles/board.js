@@ -1,37 +1,53 @@
-// Cijela tabla: pozadina, dijelovi i linije za rezanje. Isti crtež ide na ekran i u PDF.
+// Crtež dijelova i podloge. Na ekranu su složeni, a na papiru svaki na svom listu.
 
-import { CHARACTERS } from "./characters.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
-import { CELL, cutLines, frameOutline, pieceOutline } from "./cuts.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
-import { drawPiece } from "./piece.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
-import { drawScenery } from "./scenery.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
-import { INK, line } from "./svg.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
-import { THEMES } from "./themes.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
+import { CHARACTERS } from "./characters.js?v=f73264b254f111924c2fbfd8dd794e78ba37e153";
+import { CELL, pieceOutline } from "./cuts.js?v=f73264b254f111924c2fbfd8dd794e78ba37e153";
+import { drawPiece } from "./piece.js?v=f73264b254f111924c2fbfd8dd794e78ba37e153";
+import { baseBox, drawScenery } from "./scenery.js?v=f73264b254f111924c2fbfd8dd794e78ba37e153";
+import { INK, line } from "./svg.js?v=f73264b254f111924c2fbfd8dd794e78ba37e153";
+import { THEMES } from "./themes.js?v=f73264b254f111924c2fbfd8dd794e78ba37e153";
 
-/** Gornji lijevi ugao dijela na tabli. */
-export const piecePosition = (index, size) => [index % size * CELL, Math.floor(index / size) * CELL];
+/** Red i kolona dijela. */
+export const gridPosition = (index, size) => ({ column: index % size, row: Math.floor(index / size) });
 
-export function drawBoard({ theme: themeId, size, cut, label, colored, pieces }) {
-  const theme = THEMES[themeId];
-  const background = `<rect x="-5" y="-5" width="70" height="70" fill="${theme.ground}"/>`;
-  const drawn = pieces.map((piece, i) => `
-    <g transform="translate(${piecePosition(i, size)})"><g clip-path="url(#piece-clip)">
-      ${background}${drawPiece(theme, piece, colored)}
-    </g></g>`);
-  const picture = `<g clip-path="url(#frame-clip)">${drawScenery({ theme, size, label, colored })}</g>${drawn.join("")}`;
-
-  return `
-    <defs>
-      <clipPath id="piece-clip"><path d="${pieceOutline(cut)}"/></clipPath>
-      <clipPath id="frame-clip"><path d="${frameOutline(size)}"/></clipPath>
-    </defs>
-    ${colored ? picture : toColoringPage(picture)}
-    ${drawCutLines(cut, size, colored)}`;
+/** Pomak dijela na složenoj slici. */
+export function assembledTransform(index, size) {
+  const { column, row } = gridPosition(index, size);
+  return `translate(${column * CELL},${row * CELL})`;
 }
 
-// Na bojanci su linije za rezanje isprekidane, da se razlikuju od crteža.
-const drawCutLines = (cut, size, colored) => cutLines(cut, size)
-  .map(path => colored ? line(path, "#222", 0.3) : line(path, "#888", 0.35, `stroke-dasharray="1.6 1"`))
-  .join("");
+/** transformOf(index, size) određuje gdje koji dio stoji. */
+export function drawPieces({ theme: themeId, size, cut, colored, pieces }, transformOf) {
+  const theme = THEMES[themeId];
+  const outline = pieceOutline(cut);
+  const cutLine = colored
+    ? line(outline, "#222", 0.3)
+    : line(outline, "#888", 0.35, `stroke-dasharray="1.6 1"`);  // da se razlikuje od crteža
+
+  const drawn = pieces.map((piece, i) => {
+    const picture = `<rect x="-5" y="-5" width="70" height="70" fill="${theme.ground}"/>${drawPiece(theme, piece, colored)}`;
+    return `
+    <g transform="${transformOf(i, size)}">
+      <g clip-path="url(#piece-clip)">${colored ? picture : toColoringPage(picture)}</g>
+      ${cutLine}
+    </g>`;
+  });
+  return `<defs><clipPath id="piece-clip"><path d="${outline}"/></clipPath></defs>${drawn.join("")}`;
+}
+
+/** Podloga s bijelim mjestima na koja se slažu dijelovi. */
+export function drawBase({ theme, size, cut, label, colored, pieces }) {
+  const { left, top, width, height } = baseBox(size);
+  const scenery = drawScenery({ theme: THEMES[theme], size, label, colored });
+  const outline = pieceOutline(cut);
+  const slots = pieces.map((_, i) =>
+    `<path d="${outline}" transform="${assembledTransform(i, size)}" fill="#fff" stroke="#999" stroke-width=".3"/>`);
+  return `
+    <defs><clipPath id="base-clip"><rect x="${left}" y="${top}" width="${width}" height="${height}" rx="8"/></clipPath></defs>
+    <g clip-path="url(#base-clip)">${colored ? scenery : toColoringPage(scenery)}</g>
+    <rect x="${left}" y="${top}" width="${width}" height="${height}" rx="8" fill="none" stroke="#222" stroke-width=".3"/>
+    ${slots.join("")}`;
+}
 
 // ---- bojanka ----
 

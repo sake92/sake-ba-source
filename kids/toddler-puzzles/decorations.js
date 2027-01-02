@@ -1,6 +1,6 @@
 // Ukrasi: priroda oko puteva i sitnice na tlu.
 
-import { ellipse, line, outline, place } from "./svg.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
+import { ellipse, line, outline, place } from "./svg.js?v=f73264b254f111924c2fbfd8dd794e78ba37e153";
 
 /** Crtež koji već ima svoj obris, postavljen na (x, y). */
 const put = (x, y, scale, content) =>
