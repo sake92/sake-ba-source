@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<script>
+  // Bez kose crte na kraju relativne putanje bi gađale /kids/.
+  if (!/\/$|\.html$/.test(location.pathname)) location.replace(location.pathname + "/" + location.search + location.hash);
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Napravi svoju puzzlu</title>
+<meta name="description" content="Alat za pravljenje dječijih puzzli za printanje. Biraš temu (tuneli, cesta, rijeka, pruga), lika i boju za svaki dio, pa preuzmeš A4 PDF u boji ili kao bojanku. Svi dijelovi imaju isti oblik i pašu na svako mjesto.">
+<link rel="icon" href="/images/favicon.png" type="image/png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700&family=Nunito:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css?v=1660fa780651de8199f531729b8198dbc33cc8da">
+<script type="module" src="app.js?v=1660fa780651de8199f531729b8198dbc33cc8da"></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Napravi svoju puzzlu</h1>
+    <p id="intro"></p>
+    <div class="row" id="mode" role="group" aria-label="Način rada"></div>
+    <div class="look">
+      <div>
+        <p class="label">Kako će izgledati?</p>
+        <div class="row" id="look" role="group" aria-label="Kako će izgledati?"></div>
+      </div>
+      <div>
+        <p class="label">Tema</p>
+        <div class="row" id="themes" role="group" aria-label="Tema"></div>
+      </div>
+    </div>
+  </header>
+
+  <div id="board"></div>
+
+  <div class="tools">
+    <section class="card" id="simple-tools">
+      <h2>Ko je u puzzli?</h2>
+      <p id="picked-count" role="status"></p>
+      <div class="tiles" id="characters"></div>
+      <div class="row">
+        <button id="pick-all">Označi sve</button>
+        <button id="pick-none">Očisti</button>
+      </div>
+      <div>
+        <p class="label">Put kroz puzzlu</p>
+        <div class="row" id="difficulty"></div>
+      </div>
+    </section>
+
+    <section class="card" id="detailed-tools">
+      <h2 id="piece-title"></h2>
+      <div class="tiles" id="kinds"></div>
+      <div id="color-tools">
+        <p class="label">Boja</p>
+        <div class="row" id="colors"></div>
+      </div>
+      <div id="block-tools">
+        <p class="label" id="block-title"></p>
+        <div class="row" id="blocks"></div>
+      </div>
+      <div class="row"><button id="copy-everywhere"></button></div>
+    </section>
+
+    <section class="card">
+      <div>
+        <p class="label">Broj dijelova</p>
+        <div class="row" id="sizes" role="group" aria-label="Broj dijelova"></div>
+        <p class="hint" id="size-hint"></p>
+      </div>
+      <div>
+        <p class="label">Oblik dijelova</p>
+        <div class="row" id="cuts" role="group" aria-label="Oblik dijelova"></div>
+        <p class="hint" id="cut-hint"></p>
+      </div>
+    </section>
+
+    <section>
+      <label class="label" for="label">Natpis na okviru, po želji</label>
+      <input id="label" maxlength="24" autocomplete="off" placeholder="npr. Eminina puzzla">
+    </section>
+
+    <section class="row">
+      <button id="shuffle">Promiješaj</button>
+      <button id="undo">Poništi</button>
+      <button id="reset">Ispočetka</button>
+    </section>
+
+    <section>
+      <div class="row">
+        <button id="pdf">Preuzmi A4 PDF</button>
+        <button id="laser">Rez za laser (SVG)</button>
+      </div>
+      <p id="download-status" role="status"></p>
+    </section>
+
+    <section>
+      <h2>Kako napraviti</h2>
+      <ol>
+        <li>Printaj na 100%, bez „fit to page“.</li>
+        <li>Ako je bojanka, prvo obojite cijeli list.</li>
+        <li>Zalijepi na karton od 2–3 mm i reži po linijama za rezanje.</li>
+        <li>Okvir podlijepi na još jedan karton.</li>
+      </ol>
+      <p>Sitni ili otkinuti dijelovi nisu za djecu mlađu od 3 godine bez nadzora.</p>
+    </section>
+  </div>
+</main>
+</body>
+</html>
