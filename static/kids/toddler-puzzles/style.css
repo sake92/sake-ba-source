@@ -60,6 +60,8 @@ main {
 
 #intro { max-width: 60ch; margin: 4px 0 10px; }
 .look { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-top: 14px; }
+#shuffle { display: inline-flex; align-items: center; align-self: end; gap: 8px; }
+#shuffle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 
 #mode { display: inline-flex; flex-wrap: nowrap; gap: 0; }
 #mode button:first-child { border-radius: 12px 0 0 12px; }
@@ -124,7 +126,6 @@ main {
   font: 500 17px Nunito, system-ui, sans-serif;
 }
 
-#undo:disabled { opacity: .45; }
 #pdf { flex: 1 1 220px; min-height: 54px; border-color: var(--accent); background: var(--accent); color: #fff; font-size: 18px; }
 #pdf:disabled { opacity: .5; }
 #download-status { min-height: 1.5em; margin: 6px 0 0; font-weight: 700; }

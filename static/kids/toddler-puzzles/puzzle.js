@@ -1,4 +1,4 @@
-// Podaci o puzzli i njihove izmjene. Svaka izmjena vraća novu puzzlu, a stara ostaje za "Poništi".
+// Podaci o puzzli i njihove izmjene. Svaka izmjena vraća novu puzzlu.
 //
 // puzzle: {
 //   theme, size, cut, label, colored,
