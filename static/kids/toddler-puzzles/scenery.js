@@ -1,17 +1,20 @@
-// Pozadina i okvir: nebo, tlo, putevi oko dijelova i natpis.
+// Podloga na koju se slažu dijelovi: nebo, tlo, put okolo i natpis.
 
-import { CELL, boardBox } from "./cuts.js";
+import { CELL } from "./cuts.js";
 import { burrow, cloud, flower, groundDetails, pine, sun, tree } from "./decorations.js";
 import { ROAD_CENTER, drawRoads, straightRoute } from "./roads.js";
 import { INK, ellipse, line } from "./svg.js";
 
-const RING_DISTANCE = 16.5;  // koliko je put u okviru udaljen od dijelova
+/** Položaj i veličina podloge. Gore ima više mjesta, za nebo i natpis. */
+export const baseBox = size => ({ left: -23, top: -57, width: size * CELL + 46, height: size * CELL + 80 });
+
+const RING_DISTANCE = 16.5;  // koliko je put okolo udaljen od dijelova
 const RING_RADIUS = 10;      // zaobljenje njegovih uglova
 const FLOWER_COLORS = ["#ff6fa5", "#fff", "#b07cff"];
 const LABEL_FONT = "'Arial Rounded MT Bold','Trebuchet MS',Arial,sans-serif";
 
 export function drawScenery({ theme, size, label, colored }) {
-  const box = boardBox(size);
+  const box = baseBox(size);
   const text = label.trim();
   // Ukrasi su raspoređeni za tablu 3 × 3, široku 196, a na drugim veličinama se razmaknu.
   const spread = x => box.left + (x - box.left) * box.width / 196;
@@ -96,7 +99,7 @@ function drawPlants({ surface, horizon }, spread) {
 }
 
 function drawLabel(text, size, x, top) {
-  const maxFontSize = 7, maxWidth = boardBox(size).width - 70;
+  const maxFontSize = 7, maxWidth = baseBox(size).width - 70;
   const fontSize = Math.min(maxFontSize, maxWidth / textWidth(text, maxFontSize) * maxFontSize);
   const width = textWidth(text, maxFontSize) * fontSize / maxFontSize + 12;
   const escaped = text.replace(/[&<>"']/g, char => `&#${char.charCodeAt()};`);
@@ -111,7 +114,7 @@ function textWidth(text, fontSize) {
   return measuring.measureText(text).width / 10;
 }
 
-/** Mjesta za kamenčiće ili travu između dijelova i puta u okviru. */
+/** Mjesta za kamenčiće ili travu između dijelova i puta okolo. */
 function frameSpots(size) {
   const end = size * CELL, spots = [];
   for (let i = 0; i <= size; i++) {

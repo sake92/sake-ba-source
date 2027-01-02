@@ -1,27 +1,53 @@
-// Fajlovi za preuzimanje: A4 PDF za printanje i SVG za laserski rezač.
+// Fajlovi za preuzimanje: A4 PDF s dijelovima, A4 PDF s podlogom i SVG za laserski rezač.
 
-import { drawBoard } from "./board.js";
-import { boardBox, cutLines } from "./cuts.js";
+import { drawBase, drawPieces, gridPosition } from "./board.js";
+import { PIECE_BOX, pieceOutline } from "./cuts.js";
+import { baseBox } from "./scenery.js";
 import { line } from "./svg.js";
-
-/** Širina okvira na papiru. Ista je za svaki broj dijelova. */
-export const PRINT_WIDTH_MM = 196;
 
 const PAGE_MM = { width: 210, height: 297 };
 const PAGE_PX = { width: 2480, height: 3508 };    // A4 na 300 dpi
 const PAGE_PT = { width: 595.276, height: 841.89 };
 
-/** SVG s linijama za rezanje u stvarnoj veličini. */
-export function laserSvg({ cut, size }) {
-  const { left, top, width, height } = boardBox(size);
-  const heightMm = (height * PRINT_WIDTH_MM / width).toFixed(3);
-  const lines = cutLines(cut, size).map(path => line(path, "#f00", 0.1)).join("");
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${PRINT_WIDTH_MM}mm" height="${heightMm}mm" viewBox="${left} ${top} ${width} ${height}">${lines}</svg>`;
+// Dijelovi su razmaknuti, pa se list prvo ravno razreže između njih, a onda svaki dio posebno.
+const MARGIN_MM = 7;
+const TOP_MM = 12;
+const COLUMN_GAP_MM = 4;
+const ROW_GAP_MM = 9;
+
+/** Koliko je milimetara jedna jedinica crteža: najviše što stane, a da dijelovi i podloga budu u istoj mjeri. */
+export function printScale(size) {
+  const available = PAGE_MM.width - 2 * MARGIN_MM;
+  const piecesScale = (available - (size - 1) * COLUMN_GAP_MM) / (size * PIECE_BOX.size);
+  const baseScale = available / baseBox(size).width;
+  return Math.min(piecesScale, baseScale);
+}
+
+/** Mjesto dijela na listu, u milimetrima. */
+function printTransform(index, size) {
+  const scale = printScale(size), box = PIECE_BOX.size * scale;
+  const { column, row } = gridPosition(index, size);
+  const left = (PAGE_MM.width - size * box - (size - 1) * COLUMN_GAP_MM) / 2;
+  const x = left + column * (box + COLUMN_GAP_MM) - PIECE_BOX.start * scale;
+  const y = TOP_MM + row * (box + ROW_GAP_MM) - PIECE_BOX.start * scale;
+  return `translate(${x},${y}) scale(${scale})`;
+}
+
+/** A4 samo s linijama za rezanje. Dijelovi su na istim mjestima kao na isprintanom listu. */
+export function laserSvg({ cut, size, pieces }) {
+  const outline = pieceOutline(cut);
+  const lines = pieces.map((_, i) =>
+    `<g transform="${printTransform(i, size)}">${line(outline, "#f00", 0.1)}</g>`).join("");
+  const { width, height } = PAGE_MM;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}mm" height="${height}mm" viewBox="0 0 ${width} ${height}">${lines}</svg>`;
   return new Blob([svg], { type: "image/svg+xml" });
 }
 
-export async function printablePdf(puzzle) {
-  const jpeg = await rasterize(pageSvg(puzzle));
+export const piecesPdf = puzzle => pagePdf(piecesPage(puzzle));
+export const basePdf = puzzle => pagePdf(basePage(puzzle));
+
+async function pagePdf(svg) {
+  const jpeg = await rasterize(svg);
   return imagePdf(new Uint8Array(await jpeg.arrayBuffer()));
 }
 
@@ -35,26 +61,38 @@ export function download(filename, blob) {
   setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
 }
 
-/** A4 stranica, u milimetrima: tabla, uputstvo i linija za provjeru mjere. */
-export function pageSvg(puzzle) {
-  const { left, top, width, height } = boardBox(puzzle.size);
-  const scale = PRINT_WIDTH_MM / width;
-  const textTop = 23 + height * scale;
-  const text = (y, content) =>
-    `<text x="105" y="${y}" font-family="Arial,Helvetica,sans-serif" font-size="4" text-anchor="middle" fill="#444">${content}</text>`;
-  const instructions = puzzle.colored
-    ? "Printaj na 100%, zalijepi na karton 2–3 mm, pa reži po tankim linijama."
-    : "Printaj na 100%, oboji, zalijepi na karton 2–3 mm, pa reži po isprekidanim linijama.";
-  const rulerY = textTop + 18;
-
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${PAGE_PX.width}" height="${PAGE_PX.height}" viewBox="0 0 ${PAGE_MM.width} ${PAGE_MM.height}">
+/** A4 stranica, u milimetrima. */
+const page = content => `
+  <svg xmlns="http://www.w3.org/2000/svg" width="${PAGE_PX.width}" height="${PAGE_PX.height}" viewBox="0 0 ${PAGE_MM.width} ${PAGE_MM.height}">
     <rect width="${PAGE_MM.width}" height="${PAGE_MM.height}" fill="#fff"/>
-    <g transform="translate(7,12) scale(${scale}) translate(${-left},${-top})">${drawBoard(puzzle)}</g>
-    ${text(textTop, instructions)}
-    ${text(textTop + 7, "Svaki dio paše na svako mjesto. Okvir ostaje u jednom komadu.")}
-    ${text(textTop + 14, "Provjera mjere: ova linija je 50 mm")}
-    <path d="M80,${rulerY}h50M80,${rulerY - 1.5}v3M130,${rulerY - 1.5}v3" stroke="#222" stroke-width=".4"/>
+    ${content}
   </svg>`;
+
+const pageText = (y, content) =>
+  `<text x="${PAGE_MM.width / 2}" y="${y}" font-family="Arial,Helvetica,sans-serif" font-size="4" text-anchor="middle" fill="#444">${content}</text>`;
+
+/** List s dijelovima: razmaknuti dijelovi, uputstvo i linija za provjeru mjere. */
+function piecesPage(puzzle) {
+  const { size, colored } = puzzle;
+  const textTop = TOP_MM + size * PIECE_BOX.size * printScale(size) + (size - 1) * ROW_GAP_MM + 12;
+  const rulerY = textTop + 18;
+  return page(`
+    ${drawPieces(puzzle, printTransform)}
+    ${pageText(textTop, `Printaj na 100%${colored ? "" : ", oboji"} i zalijepi na tanji karton, npr. kutiju od pahuljica.`)}
+    ${pageText(textTop + 7, "Prvo ravno razreži između dijelova, pa svaki izreži po liniji. Svaki paše na svako mjesto.")}
+    ${pageText(textTop + 14, "Provjera mjere: ova linija je 50 mm")}
+    <path d="M80,${rulerY}h50M80,${rulerY - 1.5}v3M130,${rulerY - 1.5}v3" stroke="#222" stroke-width=".4"/>`);
+}
+
+/** List s podlogom, u istoj mjeri kao dijelovi. */
+function basePage(puzzle) {
+  const { left, top, width, height } = baseBox(puzzle.size);
+  const scale = printScale(puzzle.size);
+  const x = (PAGE_MM.width - width * scale) / 2 - left * scale;
+  const y = TOP_MM - top * scale;
+  return page(`
+    <g transform="translate(${x},${y}) scale(${scale})">${drawBase(puzzle)}</g>
+    ${pageText(TOP_MM + height * scale + 10, "Podloga se ne reže. Slaži dijelove na bijela mjesta, kako god hoćeš.")}`);
 }
 
 async function rasterize(svg) {

@@ -1,21 +1,22 @@
 // Stranica: prikaže puzzlu i kontrole, i reaguje na klikove.
 
-import { drawBoard, piecePosition } from "./board.js";
+import { assembledTransform, drawBase, drawPieces } from "./board.js";
 import { CHARACTERS, drawCharacter, findCharacter } from "./characters.js";
-import { CELL, CUT_SHAPES, boardBox, pieceOutline } from "./cuts.js";
-import { PRINT_WIDTH_MM, download, laserSvg, printablePdf } from "./export.js";
+import { CELL, CUT_SHAPES, pieceOutline } from "./cuts.js";
+import { basePdf, download, laserSvg, piecesPdf, printScale } from "./export.js";
 import { CURVES, EMPTY, isCurve } from "./piece.js";
 import {
   SIZES, arrange, changeTheme, loadPuzzle, pickedCharacters, resize, resizeKeepingPieces,
   savePuzzle, shufflePieces, withPieces,
 } from "./puzzle.js";
 import { curveRoute } from "./roads.js";
+import { baseBox } from "./scenery.js";
 import { INK, line, place } from "./svg.js";
 import { THEMES } from "./themes.js";
 
 const MODE_KEY = "toddler-puzzle-mode";
 const DIFFICULTIES = ["Otvoren", "Malo prepreka", "Zapetljan"];
-const SIZE_HINTS = { 2: "Za najmlađe.", 3: "Za 3 i 4 godine.", 4: "Za 5 godina i više." };
+const SIZE_HINTS = { 2: "Za najmlađe.", 3: "Za 3 godine i više." };
 const SIDE_NAMES = { N: "Gore", E: "Desno", S: "Dolje", W: "Lijevo" };
 
 const $ = id => document.getElementById(id);
@@ -78,7 +79,7 @@ function render() {
   renderDetailedTools();
   renderShapeTools();
   if (document.activeElement !== $("label")) $("label").value = puzzle.label;
-  $("pdf").disabled = !detailed && !pickedCharacters(puzzle).length;
+  $("pieces-pdf").disabled = !detailed && !pickedCharacters(puzzle).length;
   savePuzzle(puzzle);
 }
 
@@ -100,10 +101,11 @@ function renderButtons(id, options, onSelect) {
 }
 
 function renderBoard() {
-  const { left, top, width, height } = boardBox(puzzle.size);
+  const { left, top, width, height } = baseBox(puzzle.size);
   $("board").innerHTML = `
     <svg viewBox="${left - 1} ${top - 1} ${width + 2} ${height + 2}" aria-label="Puzzla">
-      ${drawBoard(puzzle)}
+      ${drawBase(puzzle)}
+      ${drawPieces(puzzle, assembledTransform)}
       ${detailed ? drawPieceButtons() : ""}
     </svg>`;
 }
@@ -113,7 +115,7 @@ function drawPieceButtons() {
   const outline = pieceOutline(puzzle.cut);
   const buttons = puzzle.pieces.map((piece, i) =>
     `<path class="piece ${i === selected ? "selected" : ""}" data-index="${i}" tabindex="0" role="button"
-      aria-label="Dio ${i + 1}: ${kindName(piece.kind)}" transform="translate(${piecePosition(i, puzzle.size)})" d="${outline}"/>`);
+      aria-label="Dio ${i + 1}: ${kindName(piece.kind)}" transform="${assembledTransform(i, puzzle.size)}" d="${outline}"/>`);
   buttons.push(...buttons.splice(selected, 1));
   return buttons.join("");
 }
@@ -189,7 +191,7 @@ function renderShapeTools() {
   renderButtons("sizes",
     SIZES.map(n => ({ value: n, label: `${n} × ${n}`, pressed: n === size })),
     value => update(detailed ? resizeKeepingPieces(puzzle, Number(value)) : resize(puzzle, Number(value))));
-  const pieceCm = CELL * PRINT_WIDTH_MM / boardBox(size).width / 10;
+  const pieceCm = CELL * printScale(size) / 10;
   $("size-hint").textContent =
     `Dijelova: ${size ** 2}, svaki oko ${pieceCm.toFixed(1).replace(".", ",")} cm. ${SIZE_HINTS[size]}`;
 
@@ -264,10 +266,13 @@ function onDownload(id, createFile) {
   };
 }
 
-onDownload("pdf", async () => {
+function pdfName(content) {
   const { theme, size, colored } = puzzle;
-  return { filename: `puzzla-${theme}-${size}x${size}${colored ? "" : "-bojanka"}.pdf`, blob: await printablePdf(puzzle) };
-});
+  return `puzzla-${theme}-${size}x${size}-${content}${colored ? "" : "-bojanka"}.pdf`;
+}
+
+onDownload("pieces-pdf", async () => ({ filename: pdfName("dijelovi"), blob: await piecesPdf(puzzle) }));
+onDownload("base-pdf", async () => ({ filename: pdfName("podloga"), blob: await basePdf(puzzle) }));
 onDownload("laser", () => {
   const { cut, size } = puzzle;
   return { filename: `puzzla-rez-${cut}-${size}x${size}.svg`, blob: laserSvg(puzzle) };

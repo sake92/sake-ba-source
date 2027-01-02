@@ -18,6 +18,6 @@ Složite puzzlu po želji djeteta, isprintajte je i napravite od kartona.
 3. **Napravite.** Vi režete, dijete lijepi i slaže.
 4. **Igrajte se.** Svaki dio paše na svako mjesto, pa nema pogrešnog rješenja. Svaki put složite novi put i ispričajte novu priču: kako će zec doći do mrkvi?
 
-Ima 4, 9 ili 16 dijelova, za djecu od otprilike 2 do 5 i više godina. Sitni dijelovi nisu za djecu mlađu od 3 godine bez nadzora.
+Ima 4 ili 9 dijelova, za djecu od otprilike 2 godine i više. Sitni dijelovi nisu za djecu mlađu od 3 godine bez nadzora.
 
 [Napravite svoju puzzlu →](/kids/toddler-puzzles/)
