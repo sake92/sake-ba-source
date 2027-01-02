@@ -1,11 +1,11 @@
 // Cijela tabla: pozadina, dijelovi i linije za rezanje. Isti crtež ide na ekran i u PDF.
 
-import { CHARACTERS } from "./characters.js?v=1660fa780651de8199f531729b8198dbc33cc8da";
-import { CELL, cutLines, frameOutline, pieceOutline } from "./cuts.js?v=1660fa780651de8199f531729b8198dbc33cc8da";
-import { drawPiece } from "./piece.js?v=1660fa780651de8199f531729b8198dbc33cc8da";
-import { drawScenery } from "./scenery.js?v=1660fa780651de8199f531729b8198dbc33cc8da";
-import { INK, line } from "./svg.js?v=1660fa780651de8199f531729b8198dbc33cc8da";
-import { THEMES } from "./themes.js?v=1660fa780651de8199f531729b8198dbc33cc8da";
+import { CHARACTERS } from "./characters.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
+import { CELL, cutLines, frameOutline, pieceOutline } from "./cuts.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
+import { drawPiece } from "./piece.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
+import { drawScenery } from "./scenery.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
+import { INK, line } from "./svg.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
+import { THEMES } from "./themes.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
 
 /** Gornji lijevi ugao dijela na tabli. */
 export const piecePosition = (index, size) => [index % size * CELL, Math.floor(index / size) * CELL];

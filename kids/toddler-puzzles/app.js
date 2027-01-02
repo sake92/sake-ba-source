@@ -1,20 +1,19 @@
 // Stranica: prikaže puzzlu i kontrole, i reaguje na klikove.
 
-import { drawBoard, piecePosition } from "./board.js?v=1660fa780651de8199f531729b8198dbc33cc8da";
-import { CHARACTERS, drawCharacter, findCharacter } from "./characters.js?v=1660fa780651de8199f531729b8198dbc33cc8da";
-import { CELL, CUT_SHAPES, boardBox, pieceOutline } from "./cuts.js?v=1660fa780651de8199f531729b8198dbc33cc8da";
-import { PRINT_WIDTH_MM, download, laserSvg, printablePdf } from "./export.js?v=1660fa780651de8199f531729b8198dbc33cc8da";
-import { CURVES, EMPTY, isCurve } from "./piece.js?v=1660fa780651de8199f531729b8198dbc33cc8da";
+import { drawBoard, piecePosition } from "./board.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
+import { CHARACTERS, drawCharacter, findCharacter } from "./characters.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
+import { CELL, CUT_SHAPES, boardBox, pieceOutline } from "./cuts.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
+import { PRINT_WIDTH_MM, download, laserSvg, printablePdf } from "./export.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
+import { CURVES, EMPTY, isCurve } from "./piece.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
 import {
-  SIZES, arrange, changeTheme, loadPuzzle, pickedCharacters, resetPieces, resize, resizeKeepingPieces,
+  SIZES, arrange, changeTheme, loadPuzzle, pickedCharacters, resize, resizeKeepingPieces,
   savePuzzle, shufflePieces, withPieces,
-} from "./puzzle.js?v=1660fa780651de8199f531729b8198dbc33cc8da";
-import { curveRoute } from "./roads.js?v=1660fa780651de8199f531729b8198dbc33cc8da";
-import { INK, line, place } from "./svg.js?v=1660fa780651de8199f531729b8198dbc33cc8da";
-import { THEMES } from "./themes.js?v=1660fa780651de8199f531729b8198dbc33cc8da";
+} from "./puzzle.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
+import { curveRoute } from "./roads.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
+import { INK, line, place } from "./svg.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
+import { THEMES } from "./themes.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
 
 const MODE_KEY = "toddler-puzzle-mode";
-const MAX_HISTORY = 60;
 const DIFFICULTIES = ["Otvoren", "Malo prepreka", "Zapetljan"];
 const SIZE_HINTS = { 2: "Za najmlađe.", 3: "Za 3 i 4 godine.", 4: "Za 5 godina i više." };
 const SIDE_NAMES = { N: "Gore", E: "Desno", S: "Dolje", W: "Lijevo" };
@@ -22,15 +21,12 @@ const SIDE_NAMES = { N: "Gore", E: "Desno", S: "Dolje", W: "Lijevo" };
 const $ = id => document.getElementById(id);
 
 let puzzle = loadPuzzle();
-let history = [];
 let detailed = loadMode();  // jednostavni ili detaljni način
 let selected = 0;           // izabrani dio u detaljnom načinu
 
 // ---- izmjene ----
 
-/** Svaka izmjena ide ovuda, da se može poništiti. */
 function update(nextPuzzle) {
-  history = [...history, puzzle].slice(-MAX_HISTORY);
   puzzle = nextPuzzle;
   render();
 }
@@ -54,11 +50,6 @@ function toggleBlock(side) {
 function copySelectedEverywhere() {
   const { kind, color } = puzzle.pieces[selected];
   update(withPieces(puzzle, puzzle.pieces.map((piece, i) => ({ ...piece, kind, color: color + i }))));
-}
-
-function undo() {
-  puzzle = history.pop();
-  render();
 }
 
 function setMode(isDetailed) {
@@ -87,7 +78,6 @@ function render() {
   renderDetailedTools();
   renderShapeTools();
   if (document.activeElement !== $("label")) $("label").value = puzzle.label;
-  $("undo").disabled = !history.length;
   $("pdf").disabled = !detailed && !pickedCharacters(puzzle).length;
   savePuzzle(puzzle);
 }
@@ -255,12 +245,7 @@ $("pick-all").onclick = () => update(arrange(puzzle, CHARACTERS.map(({ id }) => 
 $("pick-none").onclick = () => update(arrange(puzzle, []));
 $("copy-everywhere").onclick = copySelectedEverywhere;
 $("shuffle").onclick = () => update(detailed ? shufflePieces(puzzle) : arrange(puzzle, pickedCharacters(puzzle)));
-$("undo").onclick = undo;
-$("reset").onclick = () => update(resetPieces(puzzle));
-$("label").oninput = event => {  // bez update(), da svako slovo ne bude poseban korak za "Poništi"
-  puzzle = { ...puzzle, label: event.target.value };
-  render();
-};
+$("label").oninput = event => update({ ...puzzle, label: event.target.value });
 
 function onDownload(id, createFile) {
   const button = $(id);

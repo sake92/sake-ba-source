@@ -2,7 +2,7 @@
 // Ruta je funkcija pomak => SVG putanja. Pomak je udaljenost od sredine puta,
 // pa se od iste rute dobiju i put i šine ili talasi pored njegove sredine.
 
-import { ellipse, line } from "./svg.js?v=1660fa780651de8199f531729b8198dbc33cc8da";
+import { ellipse, line } from "./svg.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
 
 /** Središte slike na dijelu. Zbog zubaca je malo udesno i dolje od sredine kvadrata. */
 export const PIECE_CENTER = 29.3;

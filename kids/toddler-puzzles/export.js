@@ -1,8 +1,8 @@
 // Fajlovi za preuzimanje: A4 PDF za printanje i SVG za laserski rezač.
 
-import { drawBoard } from "./board.js?v=1660fa780651de8199f531729b8198dbc33cc8da";
-import { boardBox, cutLines } from "./cuts.js?v=1660fa780651de8199f531729b8198dbc33cc8da";
-import { line } from "./svg.js?v=1660fa780651de8199f531729b8198dbc33cc8da";
+import { drawBoard } from "./board.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
+import { boardBox, cutLines } from "./cuts.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
+import { line } from "./svg.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
 
 /** Širina okvira na papiru. Ista je za svaki broj dijelova. */
 export const PRINT_WIDTH_MM = 196;

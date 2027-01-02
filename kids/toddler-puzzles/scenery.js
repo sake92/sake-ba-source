@@ -1,9 +1,9 @@
 // Pozadina i okvir: nebo, tlo, putevi oko dijelova i natpis.
 
-import { CELL, boardBox } from "./cuts.js?v=1660fa780651de8199f531729b8198dbc33cc8da";
-import { burrow, cloud, flower, groundDetails, pine, sun, tree } from "./decorations.js?v=1660fa780651de8199f531729b8198dbc33cc8da";
-import { ROAD_CENTER, drawRoads, straightRoute } from "./roads.js?v=1660fa780651de8199f531729b8198dbc33cc8da";
-import { INK, ellipse, line } from "./svg.js?v=1660fa780651de8199f531729b8198dbc33cc8da";
+import { CELL, boardBox } from "./cuts.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
+import { burrow, cloud, flower, groundDetails, pine, sun, tree } from "./decorations.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
+import { ROAD_CENTER, drawRoads, straightRoute } from "./roads.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
+import { INK, ellipse, line } from "./svg.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
 
 const RING_DISTANCE = 16.5;  // koliko je put u okviru udaljen od dijelova
 const RING_RADIUS = 10;      // zaobljenje njegovih uglova

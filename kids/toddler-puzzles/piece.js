@@ -1,9 +1,9 @@
 // Crtež na jednom dijelu puzzle.
 
-import { drawCharacter } from "./characters.js?v=1660fa780651de8199f531729b8198dbc33cc8da";
-import { ant, groundDetails, lilyPad, reeds } from "./decorations.js?v=1660fa780651de8199f531729b8198dbc33cc8da";
-import { PIECE_CENTER, curveRoute, drawRoads, spokeRoute } from "./roads.js?v=1660fa780651de8199f531729b8198dbc33cc8da";
-import { ellipse, place } from "./svg.js?v=1660fa780651de8199f531729b8198dbc33cc8da";
+import { drawCharacter } from "./characters.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
+import { ant, groundDetails, lilyPad, reeds } from "./decorations.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
+import { PIECE_CENTER, curveRoute, drawRoads, spokeRoute } from "./roads.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
+import { ellipse, place } from "./svg.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
 
 /** Dijelovi bez lika: krivine i prazna raskrsnica. */
 export const CURVES = {

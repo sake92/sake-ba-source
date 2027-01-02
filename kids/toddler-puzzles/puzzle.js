@@ -1,4 +1,4 @@
-// Podaci o puzzli i njihove izmjene. Svaka izmjena vraća novu puzzlu, a stara ostaje za "Poništi".
+// Podaci o puzzli i njihove izmjene. Svaka izmjena vraća novu puzzlu.
 //
 // puzzle: {
 //   theme, size, cut, label, colored,
@@ -8,10 +8,10 @@
 //   customized: je li korisnik mijenjao početni raspored teme
 // }
 
-import { findCharacter } from "./characters.js?v=1660fa780651de8199f531729b8198dbc33cc8da";
-import { CUT_SHAPES } from "./cuts.js?v=1660fa780651de8199f531729b8198dbc33cc8da";
-import { CURVES, EMPTY, isCurve } from "./piece.js?v=1660fa780651de8199f531729b8198dbc33cc8da";
-import { THEMES } from "./themes.js?v=1660fa780651de8199f531729b8198dbc33cc8da";
+import { findCharacter } from "./characters.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
+import { CUT_SHAPES } from "./cuts.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
+import { CURVES, EMPTY, isCurve } from "./piece.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
+import { THEMES } from "./themes.js?v=42728fc3781a306373d7b07a6d651d065f57fff0";
 
 export const SIZES = [2, 3, 4];
 const DEFAULT_SIZE = 3;
